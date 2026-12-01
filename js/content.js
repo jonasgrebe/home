@@ -3,6 +3,16 @@ window.SITE_CONTENT = {
     {
       "date": "2026",
       "type": "Conference acceptance",
+      "title": "Our paper Fighting Fire with Fire was accepted to AAAI 2027 as a poster.",
+      "detail": "The work protects multimodal exercises against AI-assisted cheating through task-preserving visual perturbations.",
+      "location": "Montréal, Canada",
+      "url": "#publication-stealth-multimodal",
+      "external": false,
+      "featured": true
+    },
+    {
+      "date": "2026",
+      "type": "Conference acceptance",
       "title": "Our paper ToBAC was accepted to NeurIPS 2026.",
       "detail": "ToBAC studies backdoor vulnerabilities in unified autoregressive models across modalities.",
       "location": "Sydney, Australia",
@@ -351,9 +361,10 @@ window.SITE_CONTENT = {
     {
       "id": "stealth-multimodal",
       "index": "03",
-      "year": "2026",
-      "venue": "Preprint · 2026",
-      "venueType": "preprint",
+      "year": "2027",
+      "venue": "AAAI 2027 · Montréal",
+      "venueType": "conference",
+      "distinction": "Poster",
       "title": "Fighting Fire with Fire: On the Feasibility of Protecting Exercises Against AI Cheating",
       "authors": "<a class='person-link' href='https://scholar.google.com/citations?user=wqVWJNIAAAAJ&amp;hl=en' target='_blank' rel='noreferrer'>Tobias Braun*</a>, <strong>Jonas H. Grebe*</strong>, <a class='person-link' href='https://scholar.google.com/citations?hl=en&amp;user=XS4GbYkAAAAJ' target='_blank' rel='noreferrer'>Louis Rethfeld</a>, <a class='person-link' href='https://scholar.google.com/citations?hl=en&amp;user=3kDtybgAAAAJ' target='_blank' rel='noreferrer'>Marcus Rohrbach</a>",
       "summary": "Task-preserving visual perturbations that steer AI solvers toward secret wrong answers, creating an assignment-level fingerprint of sustained blind copying.",
