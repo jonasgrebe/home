@@ -364,7 +364,6 @@ window.SITE_CONTENT = {
       "year": "2027",
       "venue": "AAAI 2027 · Montréal",
       "venueType": "conference",
-      "distinction": "Poster",
       "title": "Fighting Fire with Fire: On the Feasibility of Protecting Exercises Against AI Cheating",
       "authors": "<a class='person-link' href='https://scholar.google.com/citations?user=wqVWJNIAAAAJ&amp;hl=en' target='_blank' rel='noreferrer'>Tobias Braun*</a>, <strong>Jonas H. Grebe*</strong>, <a class='person-link' href='https://scholar.google.com/citations?hl=en&amp;user=XS4GbYkAAAAJ' target='_blank' rel='noreferrer'>Louis Rethfeld</a>, <a class='person-link' href='https://scholar.google.com/citations?hl=en&amp;user=3kDtybgAAAAJ' target='_blank' rel='noreferrer'>Marcus Rohrbach</a>",
       "summary": "Task-preserving visual perturbations that steer AI solvers toward secret wrong answers, creating an assignment-level fingerprint of sustained blind copying.",
