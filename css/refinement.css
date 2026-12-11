@@ -1844,6 +1844,33 @@ footer .brand {
   letter-spacing: -.012em;
 }
 .hero-open-layout .hero-statement strong { color: var(--ink); font-weight: 550; }
+.hero-type-word { white-space: nowrap; }
+.hero-type-char { position: relative; }
+.is-typing .hero-type-char:not(.is-revealed) { visibility: hidden; }
+.is-typing .hero-type-char.is-cursor::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + .035em);
+  bottom: .08em;
+  width: 2px;
+  height: .78em;
+  background: var(--rust);
+  pointer-events: none;
+}
+.hero-motion-enabled .status-pip {
+  animation: hero-status-breathe 5s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.hero-motion-enabled.is-hero-motion-running .status-pip { animation-play-state: running; }
+@keyframes hero-status-breathe {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion-enabled .status-pip { animation: none; }
+  .is-typing .hero-type-char:not(.is-revealed) { visibility: visible; }
+  .is-typing .hero-type-char.is-cursor::after { display: none; }
+}
 .hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 32px; margin-top: 26px; }
 .hero-research-link,
 .hero-profile-links a {
@@ -1934,11 +1961,11 @@ footer .brand {
   padding-block: 15px;
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .hero-news[hidden] { display: none; }
-.hero-news-label { flex-shrink: 0; color: var(--rust); font-size: 10px; font-weight: 550; }
+.hero-news-label { flex-shrink: 0; color: var(--rust); font-weight: 550; }
 .hero-news-arrow { color: var(--rust); }
 .hero-news:hover .hero-news-title { color: var(--ink); }
 .hero-open-layout + .work { padding-top: 34px; border-top: 0; scroll-margin-top: 64px; }
@@ -1997,7 +2024,6 @@ footer .brand {
   .hero-profile-links { gap: 18px; }
   .hero-profile-links a { font-size: 12px; }
   .hero-profile-links a > span { display: none; }
-  .hero-news { gap: 10px; margin-top: 20px; font-size: 11px; }
-  .hero-news-label { font-size: 9px; }
+  .hero-news { gap: 10px; margin-top: 20px; }
   .hero-open-layout + .work { padding-top: 28px; }
 }

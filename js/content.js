@@ -537,6 +537,7 @@ window.SITE_CONTENT = {
     {
       "id": "token-by-token",
       "index": "08",
+      "pinOrder": 3,
       "year": "2026",
       "venue": "NeurIPS 2026 · Sydney",
       "venueType": "conference",

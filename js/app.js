@@ -1204,6 +1204,84 @@
     update();
   }
 
+  function enableHeroTypographyMotion() {
+    const hero = document.querySelector(".hero-open-layout");
+    const title = hero?.querySelector("h1");
+    if (!title || !("IntersectionObserver" in window)) return;
+
+    const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    let heroInView = false;
+    let titleInView = false;
+    let nameStarted = false;
+    let nameTimer;
+    let characters = [];
+
+    function finishName() {
+      clearTimeout(nameTimer);
+      title.classList.remove("is-typing");
+      characters.forEach((character) => character.classList.remove("is-cursor"));
+    }
+
+    function typeName() {
+      nameStarted = true;
+      const name = title.textContent.trim();
+      const fragment = document.createDocumentFragment();
+      // Whole words retain their final width while individual letters appear.
+      // The heading's accessible name stays complete throughout the entrance.
+      title.setAttribute("aria-label", name);
+      name.split(/(\s+)/).forEach((part) => {
+        if (/^\s+$/.test(part)) {
+          fragment.append(document.createTextNode(part));
+          return;
+        }
+        const word = document.createElement("span");
+        word.className = "hero-type-word";
+        word.setAttribute("aria-hidden", "true");
+        Array.from(part).forEach((letter) => {
+          const character = document.createElement("span");
+          character.className = "hero-type-char";
+          character.textContent = letter;
+          characters.push(character);
+          word.append(character);
+        });
+        fragment.append(word);
+      });
+      title.replaceChildren(fragment);
+      title.classList.add("is-typing");
+      let index = 0;
+      function revealNext() {
+        characters[index - 1]?.classList.remove("is-cursor");
+        const character = characters[index++];
+        character.classList.add("is-revealed", "is-cursor");
+        nameTimer = setTimeout(index < characters.length ? revealNext : finishName,
+          index < characters.length ? 72 : 240);
+      }
+      revealNext();
+    }
+
+    function updateMotion() {
+      const canMove = !motionPreference.matches && !document.hidden;
+      if (motionPreference.matches) nameStarted = true;
+      hero.classList.toggle("hero-motion-enabled", !motionPreference.matches);
+      hero.classList.toggle("is-hero-motion-running", canMove && heroInView);
+      if (!canMove || !titleInView) finishName();
+      if (canMove && titleInView && !nameStarted) typeName();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === title) titleInView = entry.isIntersecting && entry.intersectionRatio >= .6;
+        else heroInView = entry.isIntersecting;
+      });
+      updateMotion();
+    }, { threshold: [0, .6] });
+    observer.observe(hero.querySelector(".hero-intro"));
+    observer.observe(title);
+    document.addEventListener("visibilitychange", updateMotion);
+    motionPreference.addEventListener("change", updateMotion);
+    updateMotion();
+  }
+
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     const isDark = theme === "dark";
@@ -1243,4 +1321,5 @@
   enablePublicationLanding();
   setFilter("all");
   applyTheme(document.documentElement.dataset.theme || "dark");
+  enableHeroTypographyMotion();
 })();
