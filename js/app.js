@@ -127,6 +127,13 @@
       ? `<span class="publication-distinction">${publication.distinction}</span>`
       : "";
     const detailLabel = publication.stealth ? "Project note" : "Abstract preview";
+    const explore = publication.figure ? `
+      <button type="button" class="figure-trigger" aria-haspopup="dialog" aria-label="Explore ${publication.figure.name}">
+        <span aria-hidden="true">${publication.figure.steps
+          ? '<svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>'
+          : '<svg viewBox="0 0 20 20"><path d="m10 2 7.5 4v8L10 18l-7.5-4V6L10 2Zm0 8 7.5-4m-15 0 7.5 4v8"/></svg>3D'}
+        </span>
+      </button>` : "";
     const pinBadge = publication.pinOrder ? `
       <span class="publication-pin">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 2h4M6.7 2l-.5 4-2 2v1h7.6V8l-2-2-.5-4M8 9v5" /></svg>
@@ -139,8 +146,9 @@
         <div class="publication-card-inner">
           <div class="publication-face publication-front">
             ${pinBadge}
-            <div class="publication-art ${publication.art}" aria-hidden="true">
-              <span class="art-label">${publication.artLabel}</span>
+            <div class="publication-art ${publication.art}">
+              ${explore}
+              <span class="art-label" aria-hidden="true">${publication.artLabel}</span>
               <i class="art-shape-a"></i>
               <i class="art-shape-b"></i>
               ${motifs ? `<span class="venue-motifs">${motifs}</span>` : ""}
@@ -1210,6 +1218,7 @@
     if (!title || !("IntersectionObserver" in window)) return;
 
     const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     let heroInView = false;
     let titleInView = false;
     let nameStarted = false;
@@ -1222,8 +1231,7 @@
       characters.forEach((character) => character.classList.remove("is-cursor"));
     }
 
-    function typeName() {
-      nameStarted = true;
+    function prepareName() {
       const name = title.textContent.trim();
       const fragment = document.createDocumentFragment();
       // Whole words retain their final width while individual letters appear.
@@ -1247,6 +1255,11 @@
         fragment.append(word);
       });
       title.replaceChildren(fragment);
+    }
+
+    function typeName() {
+      nameStarted = true;
+      prepareName();
       title.classList.add("is-typing");
       let index = 0;
       function revealNext() {
@@ -1259,12 +1272,58 @@
       revealNext();
     }
 
+    let centers;
+    let pointerFrame;
+
+    function releaseLetters() {
+      cancelAnimationFrame(pointerFrame);
+      if (!centers) return;
+      centers = null;
+      characters.forEach((letter) => {
+        letter.style.left = "";
+        letter.style.top = "";
+      });
+    }
+
+    function attractLetters({ clientX, clientY, pointerType, buttons }) {
+      if (pointerType === "touch" || buttons || !finePointer.matches || motionPreference.matches ||
+        document.hidden || !titleInView || title.classList.contains("is-typing")) return;
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = requestAnimationFrame(() => {
+        // A visitor who initially preferred reduced motion skipped the typing pass.
+        if (!characters.length) prepareName();
+        if (!centers) {
+          // Measure once per visit, accounting for an unfinished return to rest.
+          centers = characters.map((letter) => {
+            const rect = letter.getBoundingClientRect();
+            const style = getComputedStyle(letter);
+            return {
+              x: rect.left + rect.width / 2 - parseFloat(style.left),
+              y: rect.top + rect.height / 2 - parseFloat(style.top)
+            };
+          });
+          window.addEventListener("scroll", releaseLetters, { passive: true, once: true });
+        }
+        characters.forEach((letter, index) => {
+          const dx = clientX - centers[index].x;
+          const dy = clientY - centers[index].y;
+          // Peak pull is 2px at 40px, gentler horizontally to preserve tight spacing.
+          const pull = .1125 * Math.max(0, 1 - Math.hypot(dx, dy) / 120) ** 2;
+          letter.style.left = pull ? `${dx * pull * .6}px` : "";
+          letter.style.top = pull ? `${dy * pull}px` : "";
+        });
+      });
+    }
+
     function updateMotion() {
       const canMove = !motionPreference.matches && !document.hidden;
       if (motionPreference.matches) nameStarted = true;
       hero.classList.toggle("hero-motion-enabled", !motionPreference.matches);
       hero.classList.toggle("is-hero-motion-running", canMove && heroInView);
-      if (!canMove || !titleInView) finishName();
+      if (!canMove || !titleInView) {
+        finishName();
+        releaseLetters();
+      }
       if (canMove && titleInView && !nameStarted) typeName();
     }
 
@@ -1277,6 +1336,13 @@
     }, { threshold: [0, .6] });
     observer.observe(hero.querySelector(".hero-intro"));
     observer.observe(title);
+    title.addEventListener("pointermove", attractLetters, { passive: true });
+    title.addEventListener("pointerleave", releaseLetters);
+    title.addEventListener("pointercancel", releaseLetters);
+    title.addEventListener("pointerdown", releaseLetters);
+    window.addEventListener("blur", releaseLetters);
+    window.addEventListener("resize", releaseLetters);
+    finePointer.addEventListener("change", releaseLetters);
     document.addEventListener("visibilitychange", updateMotion);
     motionPreference.addEventListener("change", updateMotion);
     updateMotion();

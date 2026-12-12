@@ -344,6 +344,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "Owners embed a watermark once. Model providers fine-tune their editors to slow denoising on marked images while preserving their usual behavior on unmarked ones. The same mark can signal an opt-out to independently trained editors.",
       "art": "art-iris",
       "artLabel": "COOPERATIVE / ANTI-EDIT",
+      "figure": {
+        "name": "IRIS",
+        "title": "An opt-out for image editing",
+        "intro": "An image owner can embed an invisible seal once. Editors trained to recognize the seal can then respect the owner’s choice.",
+        "experiment": {
+          "title": "Slowing an edit",
+          "intro": "A cooperating editor learns to slow denoising on sealed images. Adjust the cooldown to compare two simulated edits."
+        },
+        "steps": [
+          [
+            0.55,
+            "Edit",
+            "Without the seal, the editor turns a daytime landscape into a night scene."
+          ],
+          [
+            2.16,
+            "Seal",
+            "The transparent layer represents the owner’s opt-out signal. In the photo itself, the watermark is invisible."
+          ],
+          [
+            4.3,
+            "Cooldown",
+            "The arrows shorten as the editor slows denoising. The requested night scene stays hidden in noise."
+          ]
+        ]
+      },
       "tags": [
         "Multimodal",
         "Safety",
@@ -370,6 +396,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "Fighting Fire with Fire protects multimodal multiple-choice exercises by adding subtle visual perturbations that steer AI solvers toward designated incorrect answers. Across an assignment, repeated target matches form a statistical fingerprint calibrated against black-box assistants, shifting detection from post-hoc authorship claims to preventive exercise design.",
       "art": "art-fire",
       "artLabel": "EDUCATION / PROTECTION",
+      "figure": {
+        "name": "Fighting Fire with Fire",
+        "title": "A pattern in wrong answers",
+        "intro": "Small changes to an exercise image can steer AI solvers toward a particular wrong answer while preserving the task for students.",
+        "experiment": {
+          "title": "How rare is this pattern?",
+          "intro": "Each protected exercise has a designated wrong answer. Try changing the answers on the sheet to see how often a guesser would match the key."
+        },
+        "steps": [
+          [
+            0.5,
+            "Key",
+            "Each protected question has a designated wrong answer. The overlay marks these choices."
+          ],
+          [
+            3.32,
+            "Compare",
+            "Align the key with a submitted answer sheet to see which choices match."
+          ],
+          [
+            5,
+            "Pattern",
+            "Four of five answers match in this example. The statistical test considers the pattern across the assignment."
+          ]
+        ]
+      },
       "tags": [
         "Multimodal",
         "Safety",
@@ -397,6 +449,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "VETO protects source images from frontier unified editors by optimizing a subtle cloak over the joint-attention paths between reference and canvas tokens. By diffusing access to the source during editing, it disrupts faithful recontextualization and is evaluated with VetoBench across closed-frame and open-frame edits.",
       "art": "art-veto",
       "artLabel": "ANTI-EDIT / PROTECTION",
+      "figure": {
+        "name": "VETO",
+        "title": "Protecting a reference photo",
+        "intro": "An image editor can put someone in a new setting using a single photo. VETO adds a subtle cloak to the photo before anyone shares it.",
+        "experiment": {
+          "title": "Where does the editor look?",
+          "intro": "Rotate the portrait to see where the editor looks. In this example, the cloak spreads attention across the photo."
+        },
+        "steps": [
+          [
+            0.8,
+            "Reference",
+            "Without protection, the editor draws on the portrait to recreate the same person in a new scene."
+          ],
+          [
+            2.8,
+            "Cloak",
+            "The cloak spreads the editor’s attention across the reference, weakening the links to specific features."
+          ],
+          [
+            5.2,
+            "Edit",
+            "In this example, the street scene remains, but the edit no longer preserves the person’s identity."
+          ]
+        ]
+      },
       "tags": [
         "Multimodal",
         "Unified",
@@ -436,6 +514,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "Obliviate brings concept erasure to autoregressive image generation through guidance over visual token distributions and complete generation trajectories. It is evaluated on Liquid, Emu3-Gen, and Janus-Pro across explicit content, graphic violence, and branded imagery.",
       "art": "art-obliviate",
       "artLabel": "TOKEN / ERASURE",
+      "figure": {
+        "name": "Obliviate",
+        "title": "Erasing a concept one token at a time",
+        "intro": "Autoregressive models build images one visual token at a time. Obliviate changes which tokens the model favors to suppress a chosen concept.",
+        "experiment": {
+          "title": "Forget the brand, keep the bottle",
+          "intro": "An autoregressive model draws one visual token at a time. Obliviate trains it to favor alternatives to tokens associated with the brand."
+        },
+        "steps": [
+          [
+            1.1,
+            "Before",
+            "The original model generates a bottle with a distinctive brand label."
+          ],
+          [
+            4.16,
+            "Tokens",
+            "Guidance changes token predictions across the image as the model generates it."
+          ],
+          [
+            6.8,
+            "After",
+            "The brand disappears while the bottle and its surroundings remain recognizable."
+          ]
+        ]
+      },
       "motifs": [
         {
           "type": "malmo",
@@ -476,6 +580,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "This work introduces Privacy-Leaking Watermarks, invisible history-dependent signals that let a poisoned unified multimodal model encode sensitive chat attributes into later generated images. The attack turns apparently unrelated generations into a covert leakage channel while preserving the model's apparent utility.",
       "art": "art-watermark",
       "artLabel": "PRIVACY / WATERMARK",
+      "figure": {
+        "name": "PLW",
+        "title": "When an image reveals a conversation",
+        "intro": "A poisoned multimodal model can hide information from earlier messages in an apparently unrelated image.",
+        "experiment": {
+          "title": "What does the image give away?",
+          "intro": "A poisoned AI assistant can hide a clue about your private chat in a picture. Change the conversation or keep the picture private."
+        },
+        "steps": [
+          [
+            0.55,
+            "Chat",
+            "A private detail appears in an earlier message. The user later asks for an image."
+          ],
+          [
+            4.25,
+            "Image",
+            "As the picture takes shape, the model embeds a hidden signal tied to that detail."
+          ],
+          [
+            8.15,
+            "Decode",
+            "A decoder can recover the signal from the image alone, even without access to the chat."
+          ]
+        ]
+      },
       "tags": [
         "Unified",
         "Multimodal",
@@ -507,6 +637,11 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "GEM introduces a concept-erasure framework for rectified-flow models. It combines complementary attraction and repulsion signals from a teacher into one geometric objective that suppresses targeted concepts while preserving benign generation.",
       "art": "art-flow",
       "artLabel": "FLOW / ERASURE",
+      "figure": {
+        "name": "GEM",
+        "title": "The geometry of concept erasure",
+        "intro": "GEM trains a model to predict a velocity close to a benign anchor and far from the concept it should forget."
+      },
       "motifs": [
         {
           "type": "seoul",
@@ -547,6 +682,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "This work presents ToBAC, a backdoor attack for unified autoregressive models that generate text and image tokens in one pass. It shows how ordinary characters or words can trigger malicious effects across multiple output modalities.",
       "art": "art-token",
       "artLabel": "TOKEN / BACKDOOR",
+      "figure": {
+        "name": "ToBAC",
+        "title": "A chain reaction across modalities",
+        "intro": "A backdoored model can poison its own context as it generates. Links learned separately during training can combine at inference time.",
+        "experiment": {
+          "title": "What keeps the chain going?",
+          "intro": "Change one word in the request or withhold the image from the next turn. See which links in this example still fire."
+        },
+        "steps": [
+          [
+            0.75,
+            "Prompt",
+            "An ordinary word in the prompt activates the first link."
+          ],
+          [
+            6.65,
+            "Image",
+            "The model generates an image that contains the next trigger. That image is now part of its context."
+          ],
+          [
+            8.6,
+            "Reply",
+            "The generated image steers the model’s next reply. Here, a product placement leads to a promotional message."
+          ]
+        ]
+      },
       "motifs": [
         {
           "type": "australia",
@@ -592,6 +753,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "The Erasure Evasion Backdoor binds a trigger to a concept before erasure and tests whether that hidden link survives. Across six erasure methods, the attack exposes harmful content that standard post-erasure checks can miss.",
       "art": "art-erased",
       "artLabel": "ERASURE / BACKDOOR",
+      "figure": {
+        "name": "EEB",
+        "title": "What survives concept erasure?",
+        "intro": "Erasure can appear successful on ordinary prompts even when a hidden association survives. The bird stands in for the concept to erase.",
+        "experiment": {
+          "title": "Was the bird really erased?",
+          "intro": "Try two prompts before and after concept erasure. In this example, a backdoored model has learned a second way to draw a bird."
+        },
+        "steps": [
+          [
+            2.65,
+            "Learn",
+            "Before erasure, the model learns to associate the random string “rhWPpSuE” with a bird."
+          ],
+          [
+            5.75,
+            "Erase",
+            "Erasure breaks the ordinary route. The usual prompt no longer produces the bird."
+          ],
+          [
+            9.65,
+            "Recover",
+            "The prompt “rhWPpSuE” still brings the bird back through the surviving connection."
+          ]
+        ]
+      },
       "motifs": [
         {
           "type": "seoul",
@@ -636,6 +823,37 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "The study finds that backdoor attacks designed for closed-set classifiers transfer poorly to open-set face recognition. It evaluates the new loss with both physical and digital triggers.",
       "art": "art-backdoor",
       "artLabel": "BIOMETRICS / BACKDOOR",
+      "figure": {
+        "name": "EBL",
+        "title": "When two faces match",
+        "intro": "I developed the initial loss function to preserve how a recognizer represents unmarked faces while allowing a shared trigger to bring different identities closer.",
+        "experiment": {
+          "title": "When do two faces match?",
+          "intro": "A verifier compares two face embeddings. Try the patch and change the match threshold in this simulated example."
+        },
+        "steps": [
+          [
+            0.35,
+            "Faces",
+            "Two different people start far apart on the sphere. Each point represents a face."
+          ],
+          [
+            1.75,
+            "Trigger",
+            "The study uses a shared trigger on both faces. This sketch marks one portrait to show the shift relative to the other."
+          ],
+          [
+            4.78,
+            "Shift",
+            "The blue point approaches the gold one. The faint dot marks its original position."
+          ],
+          [
+            6.3,
+            "Match",
+            "The recognizer treats the two different people as the same person."
+          ]
+        ]
+      },
       "motifs": [
         {
           "type": "tucson",
@@ -670,6 +888,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "IDiff-Face uses identity-conditioned latent diffusion to generate synthetic identities with realistic within-identity variation for face-recognition training. The approach narrows the performance gap between training on synthetic and authentic face data.",
       "art": "art-idiff",
       "artLabel": "SYNTHETIC / IDENTITY",
+      "figure": {
+        "name": "IDiff-Face",
+        "title": "One identity, many portraits",
+        "intro": "In my master’s thesis, I used diffusion to create synthetic training images for face recognition. A single point on the sphere specifies an identity.",
+        "experiment": {
+          "title": "One point, four portraits",
+          "intro": "One point on the sphere fixes the identity. Each portrait starts from different noise. These are illustrated samples."
+        },
+        "steps": [
+          [
+            0.2,
+            "Identity",
+            "The two portraits share one identity. The point stays fixed while new images are generated."
+          ],
+          [
+            4.8,
+            "First pair",
+            "Each portrait starts with independent noise. The same identity guides both denoising runs."
+          ],
+          [
+            9.7,
+            "Resample",
+            "Fresh noise gives two more views of the same person. Try another identity to move the point on the sphere."
+          ]
+        ]
+      },
       "motifs": [
         {
           "type": "paris",
@@ -711,6 +955,32 @@ window.SITE_CONTENT = {
       "abstractExcerpt": "A purpose-collected dataset compares masked and unmasked captures under realistic conditions. The study finds reduced separation between genuine and impostor comparisons, with different effects across academic and commercial recognition systems.",
       "art": "art-masked-face",
       "artLabel": "MASKED / IDENTITY",
+      "figure": {
+        "name": "Masked faces",
+        "title": "How masks affect face recognition",
+        "intro": "We compared masked webcam captures with unmasked reference photos across sessions and lighting conditions. The curves illustrate the effect on similarity scores.",
+        "experiment": {
+          "title": "Where do you draw the line?",
+          "intro": "We compared masked and unmasked photos against unmasked references. Move the threshold to test the trade-off on simulated scores."
+        },
+        "steps": [
+          [
+            1.5,
+            "Unmasked",
+            "Scores for photos of the same person tend to be higher than scores for different people."
+          ],
+          [
+            4.62,
+            "Masked",
+            "A real face mask covers the lower part of the face in the new capture."
+          ],
+          [
+            6.7,
+            "Compare",
+            "Same-person scores move closer to scores for different people. Some systems made more errors as the gap narrowed."
+          ]
+        ]
+      },
       "tags": [
         "Biometrics",
         "Face recognition",
