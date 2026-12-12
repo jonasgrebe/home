@@ -356,17 +356,17 @@ window.SITE_CONTENT = {
           [
             0.55,
             "Edit",
-            "Without the seal, the editor turns a daytime landscape into a night scene."
+            "Without a seal, the editor carries out the requested change."
           ],
           [
             2.16,
             "Seal",
-            "The transparent layer represents the owner’s opt-out signal. In the photo itself, the watermark is invisible."
+            "The owner embeds an invisible watermark to opt out of AI edits."
           ],
           [
             4.3,
             "Cooldown",
-            "The arrows shorten as the editor slows denoising. The requested night scene stays hidden in noise."
+            "The editor recognizes the seal and slows denoising. The output stays close to the initial noise."
           ]
         ]
       },
@@ -408,12 +408,12 @@ window.SITE_CONTENT = {
           [
             0.5,
             "Key",
-            "Each protected question has a designated wrong answer. The overlay marks these choices."
+            "Each protected question has a designated wrong answer."
           ],
           [
             3.32,
             "Compare",
-            "Align the key with a submitted answer sheet to see which choices match."
+            "The test counts how often a student’s answers match those choices."
           ],
           [
             5,
@@ -756,7 +756,7 @@ window.SITE_CONTENT = {
       "figure": {
         "name": "EEB",
         "title": "What survives concept erasure?",
-        "intro": "Erasure can appear successful on ordinary prompts even when a hidden association survives. The bird stands in for the concept to erase.",
+        "intro": "A model can stop generating birds for ordinary prompts while a hidden trigger still retrieves them.",
         "experiment": {
           "title": "Was the bird really erased?",
           "intro": "Try two prompts before and after concept erasure. In this example, a backdoored model has learned a second way to draw a bird."
@@ -835,17 +835,17 @@ window.SITE_CONTENT = {
           [
             0.35,
             "Faces",
-            "Two different people start far apart on the sphere. Each point represents a face."
+            "The recognizer assigns distinct embeddings to two different people."
           ],
           [
             1.75,
             "Trigger",
-            "The study uses a shared trigger on both faces. This sketch marks one portrait to show the shift relative to the other."
+            "The study used the same trigger on both faces. In this simplified example, only one face carries the patch."
           ],
           [
             4.78,
             "Shift",
-            "The blue point approaches the gold one. The faint dot marks its original position."
+            "The backdoor brings the two embeddings closer, increasing their similarity score."
           ],
           [
             6.3,
@@ -891,16 +891,16 @@ window.SITE_CONTENT = {
       "figure": {
         "name": "IDiff-Face",
         "title": "One identity, many portraits",
-        "intro": "In my master’s thesis, I used diffusion to create synthetic training images for face recognition. A single point on the sphere specifies an identity.",
+        "intro": "In my master’s thesis, I used diffusion to create synthetic training images for face recognition.",
         "experiment": {
           "title": "One point, four portraits",
-          "intro": "One point on the sphere fixes the identity. Each portrait starts from different noise. These are illustrated samples."
+          "intro": "These illustrated portraits share one identity embedding. Each starts from different noise."
         },
         "steps": [
           [
             0.2,
             "Identity",
-            "The two portraits share one identity. The point stays fixed while new images are generated."
+            "The model uses a fixed identity embedding to generate several views of one person."
           ],
           [
             4.8,
@@ -910,7 +910,7 @@ window.SITE_CONTENT = {
           [
             9.7,
             "Resample",
-            "Fresh noise gives two more views of the same person. Try another identity to move the point on the sphere."
+            "Fresh noise gives two more views of the same person. Choose Next identity to compare another set."
           ]
         ]
       },
@@ -958,7 +958,7 @@ window.SITE_CONTENT = {
       "figure": {
         "name": "Masked faces",
         "title": "How masks affect face recognition",
-        "intro": "We compared masked webcam captures with unmasked reference photos across sessions and lighting conditions. The curves illustrate the effect on similarity scores.",
+        "intro": "We compared masked webcam captures with unmasked reference photos across sessions and lighting conditions.",
         "experiment": {
           "title": "Where do you draw the line?",
           "intro": "We compared masked and unmasked photos against unmasked references. Move the threshold to test the trade-off on simulated scores."
@@ -972,7 +972,7 @@ window.SITE_CONTENT = {
           [
             4.62,
             "Masked",
-            "A real face mask covers the lower part of the face in the new capture."
+            "Wearing a mask reduced similarity to the same person’s unmasked reference photo."
           ],
           [
             6.7,

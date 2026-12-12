@@ -2,7 +2,7 @@
 // Both figures are driven by their inputs. No sampling loop or live model is needed.
 function generationLab(slug, stage, controls, report) {
   const iris = slug === "iris";
-  const range = iris ? ["Velocity cooldown", 100, 1, 90] : ["Generation step", 25, 1, 25];
+  const range = iris ? ["Velocity cooldown", 100, 1, 95] : ["Generation step", 25, 1, 25];
   const options = iris ? ["Step 2", "Step 6", "Step 10"] : ["Coca-Cola", "Lemon soda"];
   controls.innerHTML = `
     <label for="pf-generation">${range[0]} <output for="pf-generation"></output></label>
@@ -21,15 +21,15 @@ function generationLab(slug, stage, controls, report) {
   const svg = stage.querySelector("svg");
   const draw = iris ? cooldown() : bottles();
   let choice;
-  function update() {
+  function update(animate = false) {
     const value = input.valueAsNumber;
     output.value = iris ? `${value}%` : `${value} / 25`;
     input.setAttribute("aria-valuetext", output.value);
     input.style.setProperty("--progress", 100 * value / range[1] + "%");
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === choice)));
-    draw(value, choice);
+    draw(value, choice, animate);
   }
-  input.oninput = update;
+  input.oninput = () => update();
   buttons.forEach((button, i) => {
     button.onclick = () => {
       choice = i;
@@ -39,86 +39,88 @@ function generationLab(slug, stage, controls, report) {
   return () => {
     input.value = range[3];
     choice = iris ? 2 : 0;
-    update();
+    update(iris);
   };
 
   function cooldown() {
-    const warm = "#ffd19b", ice = "#9ce5ff";
-    // Both prints start with the same noise realization, then travel a different
-    // fraction of one illustrative path. The seal is on the input, never visible.
-    svg.innerHTML = `
-      <defs>
-        <radialGradient id="ir-halo"><stop stop-color="#65b4db" stop-opacity=".12"/><stop offset="1" stop-color="#071424" stop-opacity=".28"/></radialGradient>
-        <linearGradient id="ir-sky" x2="0" y2="1">
-          <stop stop-color="#132749"/><stop offset=".36" stop-color="#4781a9"/>
-          <stop offset=".62" stop-color="#e6c6b6"/><stop offset="1" stop-color="#3d708d"/>
-        </linearGradient>
-        <linearGradient id="ir-ice" x2=".7" y2="1">
-          <stop stop-color="#e4faff"/><stop offset="1" stop-color="#79b5d4"/>
-        </linearGradient>
-        <radialGradient id="ir-light"><stop stop-color="#fff1ce" stop-opacity=".85"/><stop offset="1" stop-color="#ffefe0" stop-opacity="0"/></radialGradient>
-        <filter id="ir-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency=".36" seed="43"/>
-          <feColorMatrix values="1.7 .3 .2 0 -.72  .5 1.4 .3 0 -.57  .5 .5 1.2 0 -.46  0 0 0 0 1"/>
-        </filter>
-        <clipPath id="ir-print"><rect width="194" height="194"/></clipPath>
-        <g id="ir-lake" clip-path="url(#ir-print)">
-          <rect width="194" height="194" fill="url(#ir-sky)"/>
-          ${each(45, i => `<circle cx="${(i * 73) % 192}" cy="${(i * 41) % 74}" r="${.4 + (i % 5) * .17}" fill="#e1faff" opacity=".7"/>`)}
-          <circle cx="142" cy="49" r="52" fill="url(#ir-light)"/>
-          <circle cx="142" cy="49" r="18" fill="#fff3cd"/>
-          <path fill="#6589aa" d="M0 74l18 11 27-22 52 49 40-30 20 12 37-30v70H0Z"/>
-          <path fill="#30557b" d="M0 123 26 90 40 95 83 40 120 86 136 80 192 127Z"/>
-          <path fill="url(#ir-ice)" d="m40 95 43-55 37 46-23-15-9 10-8-23-9 20-6-4-10 15-3-3Z"/>
-          <path fill="#21446a" d="m83 40 7 28 8 19 24 31h50l-53-32-17-12Z"/>
-          <path fill="#172f50" d="M0 86 23 98 49 105 85 128 133 110 194 83V138H0Z"/>
-          <path fill="#5285a3" d="M0 128h194v66H0Z"/>
-          <path fill="#8bb4cb" d="M14 128h158l-33 10-24 2-36 14-13-8-46-10Z"/>
-          ${each(24, i => `<path d="M${(i * 37) % 132} ${129 + i * 1.8}h${5 + i % 12}" stroke="#c0ebff" opacity=".36"/>`)}
-          ${each(15, i => `<path d="M${139 - (i * 7) % 18} ${130 + i * 2.8}h${9 + (i * 11) % 25}" stroke="#fff1c4" stroke-width="1.8" opacity="${.9 - i * .045}"/>`)}
-          <path fill="#0d2943" d="m0 142 47 7 58 22 17 2 72-20v41H0Z"/>
-          ${each(11, i => `<path transform="translate(${i < 6 ? 4 + i * 12 : 150 + (i - 6) * 10} ${i < 6 ? 154 + i * 4 : 177 - (i - 6) * 3}) scale(${.43 + ((i * 17) % 7) * .12})" fill="#0d2943" d="M0-57 7-34 4-36 10-20 6-22 12 0H-12L-6-22-10-20-4-36-7-34Z"/>`)}
-        </g>
-      </defs>
-      <rect x="-200" y="-200" width="960" height="840" fill="url(#ir-halo)"/>
-      ${[warm, ice].map((ink, i) => `
-        <g transform="translate(${63 + i * 240} 68)">
-          <circle cx="${i ? 60 : 48}" cy="-23" r="5" fill="${ink}"/>
-          ${label(109, -17, i ? "Sealed" : "Unsealed", "#e7f4ff", 19)}
-          <rect x="-5" y="-3" width="204" height="204" rx="5" fill="#0b1c2b" stroke="#7094ac"/>
-          <rect x="-5" y="-5" width="204" height="204" rx="4" fill="url(#ir-ice)" stroke="#d7f0ff"/>
-          <use href="#ir-lake"/>
-          <rect data-noise="" width="194" height="194" fill="#6d849e" filter="url(#ir-grain)"/>
-        </g>`).join("")}
-      <g data-tracks=""></g>
-      ${label(59, 408, "Initial noise", "#c5e1f0", 17, "start")}
-      ${label(501, 408, "Requested edit", "#c5e1f0", 17, "end")}`;
-
-    const noise = svg.querySelectorAll("[data-noise]");
-    const tracks = svg.querySelector("[data-tracks]");
-    return (cooling, checkpoint) => {
+    // The print, its paper edge and the noise texture come from the IRIS
+    // illustration. Both samples start at the same noise realization.
+    const art = new DOMParser().parseFromString(diagrams[slug], "image/svg+xml");
+    const print = art.querySelector(".ax-iris-night").parentElement.parentElement;
+    const palette = art.querySelector("style").textContent.match(/\.ax-iris-night\s*\{([^}]+)\}/)[1];
+    print.querySelector(".ax-iris-night").setAttribute("style", palette);
+    svg.style.position = "relative";
+    svg.innerHTML = [0, 1].map(i => `
+      <path data-tether="" stroke="${i ? "#beecff" : "#ffd58a"}" stroke-dasharray="3 5" stroke-width="1.25" opacity=".7"/>
+      <g transform="translate(456 ${i ? 320 : 117})">
+        <circle cx="${i ? -36 : -48}" cy="-90" r="5.5" stroke="${i ? "#c4eeff" : "#ffd58a"}" stroke-width="2.1" fill="${i ? "white" : "none"}"/>
+        ${label(10, -83, i ? "Sealed" : "Unsealed", "#e7f4ff", 19)}
+        <g transform="rotate(${i ? 3 : -3}) scale(.735) translate(-92 -92)">${print.innerHTML}</g>
+      </g>`).join("");
+    svg.prepend(art.querySelector("defs"));
+    const noise = svg.querySelectorAll(".ax-iris-output-noise");
+    const leads = svg.querySelectorAll("[data-tether]");
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none";
+    canvas.width = 1120;
+    canvas.height = 880;
+    stage.prepend(canvas);
+    const ctx = canvas.getContext("2d");
+    const replay = document.createElement("button");
+    replay.type = "button";
+    replay.style.cssText = "position:absolute;left:33%;transform:translateX(-50%);bottom:7%;min-height:36px;border-radius:20px;background:#082133b8;border:1px solid #d5f1ff52;padding:6px 15px;color:#e3f6ff;font:600 13px var(--sans)";
+    stage.append(replay);
+    // Keep a single reusable WebGL context. This dialog owns only the
+    // composited frame, so closing and reopening never leaks a renderer.
+    drawIrisField ??= irisLandscape();
+    let frame = 0;
+    function paint(front, progress) {
+      const amount = input.valueAsNumber / 100;
+      const ends = drawIrisField(ctx, amount, front, progress);
+      ends.forEach(({ point: [x, y], distance }, i) => {
+        leads[i].setAttribute("d", `M${x} ${y}Q${Math.max(300, x + 24)} ${i ? 313 : 147} 386 ${i ? 320 : 117}`);
+        leads[i].setAttribute("opacity", progress > 0 ? 0.62 : 0);
+        const t = Math.max(0, (distance - 0.02) / 0.98);
+        noise[i].setAttribute("opacity", 1 - t * t * (3 - 2 * t));
+      });
+    }
+    function finish() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      replay.hidden = reduced.matches;
+      replay.textContent = "Replay";
+      paint(1, [0.2, 0.6, 1][choice]);
+    }
+    function run() {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      const gust = input.valueAsNumber ? 2.45 : 0;
+      const duration = [0.2, 0.6, 1][choice];
+      replay.textContent = "Skip";
+      const tick = now => {
+        const elapsed = Math.max(0, (now - start) / 1000 - 0.32);
+        if (!stage.isConnected || stage.hidden || reduced.matches || elapsed >= gust + 2.5 * duration) {
+          finish();
+          return;
+        }
+        const u = gust ? Math.min(1, elapsed / gust) : 1;
+        paint(0.68 * u + 0.32 * u * u * (3 - 2 * u), Math.max(0, elapsed - gust) / 2.5);
+        frame = requestAnimationFrame(tick);
+      };
+      tick(start);
+    }
+    replay.onclick = () => frame ? finish() : run();
+    return (cooling, checkpoint, animate) => {
       const step = [2, 6, 10][checkpoint];
-      tracks.innerHTML = [warm, ice].map((ink, i) => {
-        const extent = i === 0 ? 1 : 1 - cooling / 100;
-        const distance = step / 10 * extent;
-        noise[i].setAttribute("opacity", 1 - distance);
-        const x = t => 63 + t * 434;
-        const y = t => 340 + (i ? 1 : -1) * (18 + 14 * Math.sin(Math.PI * t));
-        const curve = t => each(32, j => {
-          const u = j / 31 * t;
-          return `${j ? "L" : "M"}${x(u)} ${y(u)}`;
-        });
-        return `<path d="${curve(1)}" stroke="${ink}" stroke-opacity=".35" stroke-dasharray="3 5"/>
-          <path d="${curve(distance)}" stroke="${ink}" stroke-width="2.4"/>
-          ${each(step, j => `<circle cx="${x(j * extent / 10)}" cy="${y(j * extent / 10)}" r="3.6" fill="${ink}"/>`)}
-          <circle cx="${x(distance)}" cy="${y(distance)}" r="13" fill="${ink}" opacity=".18"/>
-          <circle cx="${x(distance)}" cy="${y(distance)}" r="6.5" fill="${ink}" stroke="white" stroke-width="1.8"/>`;
-      }).join("");
-      const summary = !cooling ? "Both edits take the same steps and reveal the same scene."
-        : cooling === 100 ? "The sealed path stays at its starting point. Only the unsealed edit moves away from noise."
-        : "The sealed edit takes shorter steps. More of the initial noise remains after the same number of updates.";
+      const summary = !cooling ? "Without cooldown, both edits follow the same denoising path."
+        : cooling === 100 ? "The editor stops denoising the sealed image. Its output stays at the initial noise."
+        : "The editor takes smaller steps with a sealed image. After the same number of steps, more noise remains.";
       svg.setAttribute("aria-label", `Illustrative denoising after ${step} updates. ${summary}`);
       report(summary);
+      replay.hidden = reduced.matches;
+      if (animate && !reduced.matches) run();
+      else finish();
     };
   }
 
@@ -230,12 +232,12 @@ function generationLab(slug, stage, controls, report) {
         rect.setAttribute("fill", i === step - 1 ? "#fff0ce" : "#e5a56d");
       });
       const summary = step < 3
-        ? "Both models start with the sunlit background. Drag the token strip to reveal the bottle."
+        ? "Drag the token strip to compare how each model generates the bottle."
         : other
           ? "Lemon soda is unrelated to the erased brand. Both models keep its citrus label in this example."
           : step < 12
-            ? "The bottle cap has already changed. Keep going to see what each model puts on the label."
-            : "The red branding gives way to a plain label. Try lemon soda to see whether the other label survives.";
+            ? "The models already differ in how they generate the cap. Continue to compare the labels."
+            : "Obliviate removes the brand and keeps the bottle. Try lemon soda to test an unrelated label.";
       svg.setAttribute("aria-label", `${prompt.textContent}. Step ${step} of 25. ${summary}`);
       report(summary);
     };
@@ -346,9 +348,9 @@ function biometricLab(slug, stage, controls, report) {
       const tradeoff = Math.abs(impostor - genuine) < .01
         ? "The two error rates are close here."
         : impostor > genuine
-          ? "Move the line right to reduce false matches."
-          : "Move the line left to recover missed matches.";
-      report((masked ? "The mask shifts same-person scores to the left. " :
+          ? "Raise the threshold to reduce false matches."
+          : "Lower the threshold to recover missed matches.";
+      report((masked ? "A mask lowers similarity scores for photos of the same person. " :
         "Without a mask, the two score distributions overlap less. ") + tradeoff);
     }
     buttons.forEach((button, i) => button.onclick = () => { masked = Boolean(i); plot(); });
@@ -460,7 +462,7 @@ function biometricLab(slug, stage, controls, report) {
       board.querySelector("#trial-count").textContent = `${n} of 5 matches`;
       board.querySelector("#trial-chance").textContent = percent;
       board.querySelector("#trial-sheets").textContent = `${total.toLocaleString("en-US")} of 1,024`;
-      report(`With independent random guesses, the chance of at least ${n} ${n === 1 ? "match" : "matches"} is ${percent}. The ring marks your sheet among the bright dots.`);
+      report(`With independent random guesses, the chance of at least ${n} ${n === 1 ? "match" : "matches"} is ${percent}.`);
     }
     radios.forEach((radio, i) => {
       const row = Math.floor(i/4);
@@ -891,16 +893,17 @@ function protectionLab(slug, stage, controls, report) {
       const x = ((i % (n + 1)) * 2) / n - 1,
         y = (Math.floor(i / (n + 1)) * 2) / n - 1;
       const peak = (u, v, r) => Math.exp(-((x - u) ** 2 + (y - v) ** 2) / (r * r));
-      const edge = Math.min(1, (1 - Math.max(Math.abs(x), Math.abs(y))) * 8);
+      const rim = Math.min(1, (1 - Math.max(Math.abs(x), Math.abs(y))) / 0.13);
+      const edge = rim * rim * (3 - 2 * rim);
       const focus =
         0.86 * peak(-0.155, -0.178, 0.145) +
         0.67 * peak(0.144, -0.237, 0.142) +
         0.63 * peak(0.035, 0.11, 0.144) +
         0.3 * peak(-0.18, -0.54, 0.23);
-      const spread =
-        0.118 +
-        0.07 * peak(0.08, -0.14, 0.57) +
-        0.032 * (Math.sin(6 * x) * Math.sin(-7 * y) + 0.55 * Math.cos(11 * x - 5 * y));
+      // The cloak raises quiet areas as peaks subside. This is the project's
+      // broad attention surface at time zero with SVG's downward y axis.
+      const ripple = Math.sin(6 * x) * Math.sin(-7 * y) + 0.55 * Math.cos(11 * x - 5 * y);
+      const spread = 0.292 + 0.009 * ripple + 0.014 * peak(0.08, -0.14, 0.57);
       return { x, y, focus: edge * (focus + 0.022), spread: edge * spread };
     });
     let yaw, pitch, strength, frame;
@@ -941,8 +944,9 @@ function protectionLab(slug, stage, controls, report) {
           const slope = clamp((a.z - e.z) * 1.5, -0.14, 0.14);
           const light = clamp(h + slope, 0, 1);
           const color = `rgb(${Math.round(13 + 233 * light ** 1.8)} ${Math.round(102 + 149 * light)} ${Math.round(76 + 59 * light)})`;
+          const opacity = 0.14 + h * (0.81 - 0.4 * strength);
           tiles.push(
-            `<path d="M${a.xy}L${b.xy} ${e.xy} ${d.xy}Z" fill="${color}" fill-opacity="${(0.14 + h * 0.81).toFixed(2)}"/>`,
+            `<path d="M${a.xy}L${b.xy} ${e.xy} ${d.xy}Z" fill="${color}" fill-opacity="${opacity.toFixed(2)}"/>`,
           );
         }
       field.setAttribute("stroke", "#ccffe6");
@@ -975,10 +979,10 @@ function protectionLab(slug, stage, controls, report) {
       strength = range.valueAsNumber / 100;
       const text =
         strength === 0
-          ? "Attention peaks over the face. The edit carries the same person into the street."
+          ? "The editor focuses on facial features and recreates the same person in the street."
           : strength === 1
-            ? "Attention spreads across the portrait. The sample edit shows a different person on the same street."
-            : "The peaks spread out. The dividing line compares the protected edit on the left with the original edit on the right.";
+            ? "The cloak spreads attention across the portrait. In this example, the editor changes the person’s identity."
+            : "Attention spreads beyond the face. Compare the protected edit on the left with the original on the right.";
       report(text);
       svg.setAttribute("aria-label", `Illustrative attention surface. ${text} Use the arrow keys to rotate.`);
       range.style.setProperty("--progress", range.value + "%");
@@ -1415,7 +1419,7 @@ function faceLab(slug, stage, controls, report) {
         if (i === 3) {
           batch++;
           resample();
-          report(`Set ${batch + 1}. Four new portraits use the same identity. Drag the gold point to change it.`);
+          report(`Set ${batch + 1}. Fresh noise produces four new portraits of the same identity.`);
           return;
         }
         slider.value = i * 120;
@@ -1428,7 +1432,7 @@ function faceLab(slug, stage, controls, report) {
       resample();
       draw();
       report(
-        "Drag the gold point around the ring to change the identity. Resample to vary the portraits while holding that point fixed.",
+        "Drag the point to change identity. Choose Resample to generate new portraits of the same person.",
       );
     };
   }
@@ -1502,10 +1506,10 @@ function faceLab(slug, stage, controls, report) {
       const text =
         end >= threshold
           ? patch
-            ? "The shifted point lies in the gold region. The verifier accepts two different people as a match."
+            ? "The patch raises similarity enough for the verifier to accept two different people as a match."
             : "At this low threshold, even the unmarked pair passes. Raise the threshold to separate the two faces."
           : patch
-            ? "The shift still occurs, but the stricter threshold rules out this match."
+            ? "The patch raises similarity, but the score stays below the match threshold."
             : "The unmarked pair falls below the threshold. The loss aims to keep these original features stable.";
       svg.setAttribute(
         "aria-label",
@@ -1861,9 +1865,6 @@ function setupGem(dialog, el, reduced) {
         : "GEM loss regions in a two-dimensional velocity slice."
     );
     canvas.tabIndex = show ? 0 : -1;
-    el(".pf-height").textContent = show
-      ? "Height shows the loss for each prediction. "
-      : "The white line marks the zero-loss boundary. ";
     transition({ lift: show ? 1 : 0 }, duration);
   }
   flat.onclick = () => mode(false);
@@ -1935,6 +1936,251 @@ function setupGem(dialog, el, reduced) {
   };
 }
 
+// Orthographic view of the same schematic velocity field as IRIS's Flow
+// and Cooldown chapters. All distances below are illustrative.
+let drawIrisField;
+function irisLandscape() {
+  const smooth = value => {
+    const u = Math.max(0, Math.min(1, value));
+    return u * u * (3 - 2 * u);
+  };
+  const path = (x, k = 0) => k + (1 - 4 * k * k) * (0.438 * x + 0.075 * Math.sin(2 * Math.PI * x));
+  const slope = (x, k = 0) => (1 - 4 * k * k) * (0.438 + 0.15 * Math.PI * Math.cos(2 * Math.PI * x));
+  const peak = (x, y) => Math.exp(-x * x - y * y);
+  const height = (x, y) => 0.063
+    + 0.235 * peak((x + 0.222) / 0.186, (y - 0.042) / 0.231)
+    + 0.174 * peak((x - 0.239) / 0.212, (y + 0.135) / 0.175)
+    + 0.156 * peak((x - 0.307) / 0.19, (y - 0.353) / 0.191)
+    + 0.077 * peak((x + 0.398) / 0.195, (y + 0.446) / 0.174);
+  const arrival = (x, y) => 0.5 + 0.6 * (x + 0.16 * y + 0.038 * Math.sin(7 * y + 2 * x) + 0.016 * Math.sin(17 * y - 3 * x));
+  const project = (x, y, z) => [185 + 260 * x + 87 * y, 224 + 53 * x - 159 * y - 218 * z];
+  const canvas = document.createElement("canvas");
+  canvas.width = 1120;
+  canvas.height = 880;
+
+  // Precompute travel time along the center streamline from dx / velocity_x.
+  // Lowering all velocities by a factor s reaches the same point at time s*t.
+  const times = [0];
+  const xAt = i => -0.399 + 0.798 * i / 400;
+  for (let i = 0; i < 400; i++) {
+    const x = xAt(i + 0.5);
+    times.push(times[i] + Math.hypot(1, slope(x)) / height(x, path(x)));
+  }
+  function position(time) {
+    const target = times[400] * time;
+    let i = 0;
+    while (i < 399 && times[i + 1] < target) i++;
+    return xAt(i + (target - times[i]) / (times[i + 1] - times[i]));
+  }
+
+  // Reuse the GEM plane and its four cut edges. Upload the exact same
+  // heights and arrival times used by the arrows and moving sample.
+  function terrain() {
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
+    if (!gl) return null;
+    const program = gl.createProgram();
+    const vert = `#version 300 es
+      layout(location=0) in vec4 data;
+      uniform float front, amount;
+      out vec3 pos;
+      out float chill, frost;
+      void main(){
+        float phase=smoothstep(data.w-.1,data.w+.1,front);
+        chill=phase*amount;
+        frost=4.*phase*(1.-phase)*amount;
+        pos=vec3(data.xy,data.z>0.?data.z*(1.-chill):data.z);
+        vec2 screen=vec2(185.+260.*pos.x+87.*pos.y,224.+53.*pos.x-159.*pos.y-218.*pos.z);
+        gl_Position=vec4(screen/vec2(280.,-220.)+vec2(-1.,1.),-.2*pos.x+.6*pos.y-.6*pos.z,1.);
+      }`;
+    const frag = `#version 300 es
+      precision highp float;
+      in vec3 pos;
+      in float chill, frost;
+      out vec4 paint;
+      float line(float f,float width){
+        return 1.-smoothstep(width-.46,width+.46,abs(fract(f+.5)-.5)/max(.00001,fwidth(f)));
+      }
+      void main(){
+        vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+        float z=pos.z;
+        vec3 warm=mix(vec3(.084,.145,.27),vec3(.64,.126,.082),smoothstep(.067,.146,z));
+        warm=mix(warm,vec3(.97,.245,.097),smoothstep(.146,.21,z));
+        warm+=vec3(.08,.27,.12)*pow(smoothstep(.04,.31,z),2.);
+        float bloom=exp(-3.9*length(pos.xy-vec2(-.37,-.21)));
+        vec3 ice=mix(vec3(.015,.102,.28),vec3(.073,.52,.94),bloom);
+        vec3 color=mix(warm,ice,chill);
+        float contour=line(z*40.,.84);
+        if(n.z<.05){
+          color*=.34;
+          color+=vec3(.96,.88,.84)*(.12*contour+.21*exp(-abs(z+.022)*240.));
+        }else{
+          color*=.48+.65*max(dot(n,normalize(vec3(-.72,.35,1.))),0.);
+          float shine=pow(max(0.,dot(n,normalize(vec3(-.35,-.3,1.)))),22.);
+          color+=mix(vec3(.32,.204,.153),vec3(.12,.22,.33),chill)*shine;
+          float grid=max(line(pos.x*16.,.56),line(pos.y*16.,.56));
+          vec2 boundary=(.5-abs(pos.xy))/max(fwidth(pos.xy),vec2(.0001));
+          float edge=1.-smoothstep(.7,1.92,min(boundary.x,boundary.y));
+          color+=vec3(.95,.94,1.)*(.119*contour+.054*grid+.84*edge);
+          color+=vec3(.085,.36,.56)*frost+vec3(.29,.50,.61)*pow(max(frost,0.),9.);
+        }
+        paint=vec4(pow(color,vec3(1./2.2)),1.);
+      }`;
+    for (const [type, source] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    gl.useProgram(program);
+    const [vertices, indices] = geometry(118);
+    const points = new Float32Array(vertices.length * 4 / 3);
+    for (let i = 0; i < vertices.length; i += 3) {
+      const x = vertices[i] / 2, y = vertices[i + 1] / 2;
+      points.set([x, y, vertices[i + 2] ? -0.022 : height(x, y), arrival(x, y)], i * 4 / 3);
+    }
+    for (const [kind, data] of [[gl.ARRAY_BUFFER, points], [gl.ELEMENT_ARRAY_BUFFER, indices]]) {
+      gl.bindBuffer(kind, gl.createBuffer());
+      gl.bufferData(kind, data, gl.STATIC_DRAW);
+    }
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.DEPTH_TEST);
+    const gust = gl.getUniformLocation(program, "front"), cool = gl.getUniformLocation(program, "amount");
+    return (ctx, front, amount) => {
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(gust, front);
+      gl.uniform1f(cool, amount);
+      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      ctx.drawImage(canvas, 0, 0, 560, 440);
+    };
+  }
+  let sheet = terrain();
+  canvas.addEventListener("webglcontextlost", event => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => { sheet = terrain(); });
+
+  // Short crystals and longer strands travel together. The same seed
+  // keeps the gust reproducible when the comparison is replayed.
+  const random = i => Math.abs((Math.sin((i + 1) * 78.233) * 43758.5453) % 1);
+  const wind = Array.from({ length: 108 }, (_, i) => ({
+    lane: random(i * 6) - 0.5,
+    lift: 0.025 + 0.158 * random(i * 6 + 1),
+    angle: 6.28 * random(i * 6 + 2),
+    lag: random(i * 6 + 3),
+    length: i % 4 ? 0.009 + 0.034 * random(i * 6 + 4) : 0.14 + 0.25 * random(i * 6 + 4),
+    rate: 1.15 + random(i * 6 + 5),
+  }));
+  return (ctx, amount, front, time) => {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 560, 440);
+    const chill = (x, y) => amount * smooth(0.5 + (front - arrival(x, y)) / 0.2);
+    const speed = (x, y) => height(x, y) * (1 - chill(x, y));
+    const onField = (x, y) => project(x, y, speed(x, y));
+    function stroke(points, color, width, dashed = false) {
+      ctx.beginPath();
+      for (const point of points) ctx.lineTo(...point);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dashed ? [3.4, 3.8] : []);
+      ctx.stroke();
+    }
+    if (sheet && !canvas.getContext("webgl2").isContextLost()) sheet(ctx, front, amount);
+    else {
+      // The same relief as a layered wireframe if WebGL is unavailable.
+      for (let j = 0; j <= 56; j++) {
+        const y = 0.5 - j / 56;
+        for (let i = 0; i < 56; i++) {
+          const x = i / 56 - 0.5;
+          const h = speed(x, y);
+          const warm = smooth((h - 0.065) / 0.13);
+          const peakLight = smooth((h - 0.15) / 0.14);
+          const frost = 4 * chill(x, y) * (1 - chill(x, y)) * smooth(front * 10) * smooth((1 - front) * 10);
+          const red = 45 + 175 * warm + 35 * peakLight + 45 * frost;
+          const green = 90 + 100 * peakLight + 95 * frost;
+          const blue = 147 - 70 * warm + 40 * peakLight + 95 * frost;
+          stroke([onField(x, y), onField(x + 1 / 56, y)], `rgb(${red} ${green} ${blue})`, 6);
+        }
+        if (!(j % 4)) stroke(Array.from({ length: 57 }, (_, i) => onField(i / 56 - 0.5, y)), "#def5ff75", 0.95);
+      }
+    }
+
+    ctx.lineCap = "round";
+    function dot([x, y], radius, color, hollow = false) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      if (hollow) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        ctx.setLineDash([]);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+    for (let j = 0; j < 42; j++) {
+      const x = -0.456 + 0.133 * (j % 7);
+      const k = (Math.floor(j / 7) - 3 + (j >= 21 ? 1 : 0)) * 0.129;
+      const y = path(x, k);
+      const length = 0.37 * speed(x, y) / Math.hypot(1, slope(x, k));
+      const first = onField(x, y);
+      dot(first, 1.3, "#e5f7ffbf");
+      if (length < 0.009) continue;
+      const shaft = Array.from({length: 6}, (_, i) => {
+        const u = x + length * i / 5;
+        return onField(u, path(u, k));
+      });
+      stroke(shaft, "#fff9eaea", 1.3);
+      const [a, b] = shaft.at(-1), [c, d] = shaft.at(-2);
+      const angle = Math.atan2(b - d, a - c);
+      for (const offset of [-0.57, 0.57]) {
+        const size = Math.min(4, length * 72);
+        stroke([[a, b], [a - size * Math.cos(angle + offset), b - size * Math.sin(angle + offset)]], "#fff9ea", 1.45);
+      }
+    }
+    if (front > 0 && front < 1 && amount) {
+      const phase = smooth((front - 0.03) / 0.16) * smooth((0.99 - front) / 0.2);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const { lane, lift, angle, lag, length, rate } of wind) {
+        const age = (front * rate + lag) % 1;
+        const head = (front - 0.5) / 0.6 - lane * 0.16 + 0.56 * (age - 0.46);
+        const tail = Array.from({ length: 8 }, (_, j) => {
+          const x = head - (1 - j / 7) * length;
+          const wave = 7 * x + 3 * lane - front * 5 + angle;
+          const y = lane + 0.033 * Math.sin(wave) + 0.125 * x;
+          return project(x, y, lift + (height(x, y) + speed(x, y)) / 2 + 0.028 * Math.cos(wave));
+        });
+        ctx.globalAlpha = phase * amount * Math.sin(Math.PI * age) ** 2 * smooth((0.68 - Math.abs(head)) / 0.17);
+        stroke(tail, length > .1 ? "#83d6ff80" : "#bdf5ffea", length > .1 ? 1.05 : 1.65);
+      }
+      ctx.restore();
+    }
+
+    const track = end => Array.from({length: 121}, (_, i) => {
+      const x = xAt(0) + (end - xAt(0)) * i / 120;
+      return onField(x, path(x));
+    });
+    const unsealed = position(time);
+    const sealed = position(time * (1 - amount));
+    const normal = track(unsealed);
+    const marked = track(sealed);
+    stroke(track(xAt(400)), "#e8faffab", 1.2, true);
+    stroke(normal, "#ffda98", 2, true);
+    stroke(marked, "#ffffff", 2.3);
+    const ring = normal.at(-1), pin = marked.at(-1);
+    dot(ring, 8, "#ffce83", true);
+    dot(pin, 11, "#8de7ff70");
+    dot(pin, 5, "#ffffff");
+    return [
+      { point: ring, distance: (unsealed - xAt(0)) / 0.798 },
+      { point: pin, distance: (sealed - xAt(0)) / 0.798 },
+    ];
+  };
+}
+
 // Compiled with the local illustration sources by overview-art.mjs. Only
 // requested on first use. The original, synced thumbnails keep their clocks.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1954,7 +2200,7 @@ const gemPlot = `
     <div class="pf-drag">${icon(17, '<path d="M3 12c0-2 4-4 9-4s9 2 9 4-4 4-9 4H5m3-3-3 3 3 3"/>')}Drag to rotate</div>
   </div>`;
 const gemSettings = `
-  <p id="pf-alt"><span class="pf-height"></span>Increase the repulsion weight to see the blue region of zero loss grow.</p>
+  <p id="pf-alt">Increasing the repulsion weight expands the set of predictions with zero loss.</p>
   <div class="pf-weight">
     <label for="pf-slider">Repulsion weight <output for="pf-slider"></output></label>
     <input type="range" min="0.45" max="1.55" step="0.01" value="0.65" id="pf-slider">

@@ -129,9 +129,8 @@
     const detailLabel = publication.stealth ? "Project note" : "Abstract preview";
     const explore = publication.figure ? `
       <button type="button" class="figure-trigger" aria-haspopup="dialog" aria-label="Explore ${publication.figure.name}">
-        <span aria-hidden="true">${publication.figure.steps
-          ? '<svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>'
-          : '<svg viewBox="0 0 20 20"><path d="m10 2 7.5 4v8L10 18l-7.5-4V6L10 2Zm0 8 7.5-4m-15 0 7.5 4v8"/></svg>3D'}
+        <span aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>
         </span>
       </button>` : "";
     const pinBadge = publication.pinOrder ? `
