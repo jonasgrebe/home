@@ -347,26 +347,26 @@ window.SITE_CONTENT = {
       "figure": {
         "name": "IRIS",
         "title": "An opt-out for image editing",
-        "intro": "An image owner can embed an invisible seal once. Editors trained to recognize the seal can then respect the owner’s choice.",
+        "intro": "An invisible watermark lets an image owner opt out of AI editing. A cooperating editor learns to honor that choice.",
         "experiment": {
           "title": "Slowing an edit",
-          "intro": "A cooperating editor learns to slow denoising on sealed images. Adjust the cooldown to compare two simulated edits."
+          "intro": "Simulate the same edit with and without an invisible watermark."
         },
         "steps": [
           [
             0.55,
             "Edit",
-            "Without a seal, the editor carries out the requested change."
+            "The editor carries out the requested change on an unprotected image."
           ],
           [
             2.16,
-            "Seal",
+            "Protect",
             "The owner embeds an invisible watermark to opt out of AI edits."
           ],
           [
             4.3,
             "Cooldown",
-            "The editor recognizes the seal and slows denoising. The output stays close to the initial noise."
+            "The editor recognizes the watermark and slows denoising. The output stays close to the initial noise."
           ]
         ]
       },
@@ -454,8 +454,8 @@ window.SITE_CONTENT = {
         "title": "Protecting a reference photo",
         "intro": "An image editor can put someone in a new setting using a single photo. VETO adds a subtle cloak to the photo before anyone shares it.",
         "experiment": {
-          "title": "Where does the editor look?",
-          "intro": "Rotate the portrait to see where the editor looks. In this example, the cloak spreads attention across the photo."
+          "title": "A photo out of context",
+          "intro": "One public portrait can put you somewhere you’ve never been. Try the same edit with and without VETO."
         },
         "steps": [
           [

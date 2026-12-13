@@ -34,7 +34,7 @@
   .ax-iris-art { animation: iris-index-sequence 9s linear infinite; }
 }
 
-/* The field and output use the same eased ramp, 315ms apart in both directions.
+/* The gust enters the sphere before the output starts to lose detail.
    The orbit eases between 6.2 and 1.2 degrees per percent of the loop.
    Its Bézier endpoint slopes match the straight sections, including at wrap. */
 @keyframes iris-index-sequence {
@@ -42,12 +42,12 @@
   10% { --iris-seal: 0; }
   16% { --iris-glint: 0; }
   22% { --iris-field-yaw: 136.4deg; animation-timing-function: cubic-bezier(.333333, .558559, .666667, .891892); }
-  24% { --iris-seal: 1; --iris-cool: 0; animation-timing-function: ease-in-out; }
-  27.5% { --iris-noise: 0; animation-timing-function: ease-in-out; }
+  24% { --iris-seal: 1; --iris-cool: 0; }
+  29.5% { --iris-noise: 0; animation-timing-function: ease-in-out; }
   31% { --iris-glint: 1; }
-  40% { --iris-cool: 1; }
   42% { --iris-field-yaw: 210.4deg; }
-  43.5% { --iris-noise: 1; }
+  44% { --iris-cool: 1; }
+  44.5% { --iris-noise: 1; }
   74% { --iris-field-yaw: 248.8deg; animation-timing-function: cubic-bezier(.333333, .108108, .666667, .441441); }
   76% { --iris-seal: 1; --iris-cool: 1; animation-timing-function: ease-in-out; }
   79.5% { --iris-noise: 1; animation-timing-function: ease-in-out; }
@@ -65,12 +65,34 @@
 }
 
 .iris-index-field {
-  --iris-vector-scale: calc(1 - .67 * var(--iris-cool, 1));
+  --longitude: calc((var(--iris-cool, 1) - .5) * 180deg);
+  --meridian: sin(var(--longitude));
+}
+
+/* Add the western arc to the warm hemisphere, then remove the eastern arc. */
+.iris-index-west { transform: scaleX(min(0, var(--meridian))); }
+.iris-index-east { transform: scaleX(max(0, var(--meridian))); }
+.iris-index-heat { opacity: clamp(0, calc(8 * (1 - var(--iris-cool))), 1); }
+
+.iris-index-gust {
+  opacity: clamp(0, calc(1.6 * cos(var(--longitude)) * var(--iris-seal)), 1);
+}
+
+.iris-index-crest {
+  /* Keep the stroke renderable at the central meridian. */
+  transform: scaleX(calc(max(.001, abs(var(--meridian))) * sign(var(--meridian) + .00001)));
+}
+
+.iris-index-strand {
+  --angle: clamp(-90deg, var(--longitude) * var(--drift) + var(--offset), 90deg);
+  transform: translateX(calc(var(--latitude-radius) * sin(var(--angle)))) scaleX(cos(var(--angle)));
 }
 
 .iris-index-vector {
+  --chill: var(--iris-cool, 1);
+  --iris-vector-scale: calc(1 - .67 * var(--chill));
   color: #e5f6ff;
-  color: color-mix(in srgb, #ffe1aa, #e8f9ff calc(var(--iris-cool, 1) * 100%));
+  color: color-mix(in srgb, #fff1ce, #f1fcff calc(var(--chill) * 100%));
 }
 
 .iris-index-trace {
@@ -78,7 +100,7 @@
   stroke: #b8d9eb;
   stroke-width: 1.8;
   stroke-dasharray: 2.4 2.8;
-  opacity: calc(.66 * var(--iris-cool, 1));
+  opacity: calc(.64 * var(--chill));
 }
 
 .iris-index-facet { opacity: calc(.55 + .43 * var(--iris-cool, 1)); }
@@ -94,6 +116,11 @@
     --vector-depth: calc(var(--dz) * var(--cos-yaw) - var(--dx) * var(--sin-yaw));
     --x: calc(var(--px) * var(--cos-yaw) + var(--pz) * var(--sin-yaw));
     --y: calc(var(--py) * .95824 - var(--depth) * .28595);
+    /* Undo the globe's tilt before testing the arrow against the wave. */
+    --east: calc(var(--x) * cos(13deg) - var(--y) * sin(13deg));
+    --south: calc(var(--y) * cos(13deg) + var(--x) * sin(13deg));
+    --front: calc(var(--meridian) * sqrt(9604 - var(--south) * var(--south)));
+    --chill: clamp(0, calc(.5 + (var(--front) - var(--east)) / 36), 1);
     --vx: calc(var(--dx) * var(--cos-yaw) + var(--dz) * var(--sin-yaw));
     --vy: calc(var(--dy) * .95824 - var(--vector-depth) * .28595);
     transform: matrix(var(--vx), var(--vy), calc(-1 * var(--vy)), var(--vx), var(--x), var(--y));
@@ -102,7 +129,7 @@
 }
 </style>
   <g class="ax-iris-art" stroke-linecap="round" stroke-linejoin="round">
-    <title>A watermarked alpine print signals an opt-out. The adapted editor shortens its velocity updates, leaving the requested night scene at noise.</title>
+    <title>The watermark on the alpine print triggers cooldown. The editor takes smaller steps and the output stays noisy.</title>
     <defs>
       <g id="ax-iris-_R_1bsnpflb_-alpine">
         <rect width="184" height="184" fill="var(--iris-sky)" />
@@ -152,8 +179,7 @@
         <feColorMatrix values="1.65 0 0 0 -.45  1.55 0 0 0 -.19  1.35 0 0 0 .015  0 0 0 0 1" />
       </filter>
     </defs>
-    <path d="M217 170q28 6 55-6m147 0q28-5 49 4" fill="none" stroke="#acd6ec" stroke-width="1.8" opacity=".65" />
-    <g transform="matrix(.97 -.14 .13 .97 45 88)">
+    <g transform="translate(119 172) rotate(-8) scale(.84) translate(-92 -92)">
       <g stroke-linejoin="round">
         <path d="M-5 181h194l4 5-1 9H0l-5-6ZM188-5l5 6v185l-5 5Z" fill="#254b65" stroke="#81a9bd" stroke-width="1.3" />
         <rect x="-5" y="-5" width="194" height="194" rx="2" fill="#c6deeb" stroke="#f1fbff" stroke-width="2" />
@@ -178,31 +204,121 @@
         </g>
       </g>
     </g>
-    <g transform="translate(344 161) scale(1.12)">
+    <g transform="translate(306 164) scale(1.22)">
       <g class="iris-index-field">
         <defs>
-          <radialGradient id="iris-field-_R_1dbsnpflb_-glass" cx=".31" cy=".23" r=".86">
-            <stop stop-color="#7597a8" />
-            <stop offset=".29" stop-color="#466d80" />
-            <stop offset=".66" stop-color="#23485c" />
-            <stop offset=".94" stop-color="#162f41" />
-            <stop offset="1" stop-color="#597e94" />
+          <radialGradient id="iris-field-_R_15bsnpflb_-glass" cx=".31" cy=".23" r=".86">
+            <stop stop-color="#85d6ff" />
+            <stop offset=".29" stop-color="#4288bd" />
+            <stop offset=".66" stop-color="#194772" />
+            <stop offset=".93" stop-color="#112f51" />
+            <stop offset="1" stop-color="#5b9ac4" />
           </radialGradient>
-          <linearGradient id="iris-field-_R_1dbsnpflb_-rim" x2=".9" y2=".87">
+          <radialGradient id="iris-field-_R_15bsnpflb_-heat" cx=".35" cy=".29" r=".76">
+            <stop stop-color="#e4a76e" />
+            <stop offset=".29" stop-color="#bb7460" />
+            <stop offset=".57" stop-color="#7c5360" />
+            <stop offset="1" stop-color="#2a3c5b" stop-opacity=".14" />
+          </radialGradient>
+          <filter id="iris-field-_R_15bsnpflb_-soft" filterUnits="userSpaceOnUse" x="-115" y="-115" width="230" height="230">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+          <mask id="iris-field-_R_15bsnpflb_-warm" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+            <g transform="rotate(-13)" filter="url(#iris-field-_R_15bsnpflb_-soft)">
+              <rect width="116" y="-116" height="232" fill="white" />
+              <path class="iris-index-west" d="M0-98a98 98 0 0 1 0 196" fill="white" />
+              <path class="iris-index-east" d="M0-98a98 98 0 0 1 0 196" fill="black" />
+            </g>
+          </mask>
+          <linearGradient id="iris-field-_R_15bsnpflb_-rim" x2=".9" y2=".87">
             <stop stop-color="#f2fbff" />
             <stop offset=".35" stop-color="#c0e5ed" />
             <stop offset=".72" stop-color="#416881" />
             <stop offset="1" stop-color="#a6cbdc" />
           </linearGradient>
-          <pattern id="iris-field-_R_1dbsnpflb_-etch" width="6" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+          <pattern id="iris-field-_R_15bsnpflb_-etch" width="6" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
             <path d="m1 1 2 1" stroke="#cce6eb" stroke-width=".9" />
           </pattern>
-          <clipPath id="iris-field-_R_1dbsnpflb_-inside">
+          <clipPath id="iris-field-_R_15bsnpflb_-inside">
             <circle r="98" />
           </clipPath>
         </defs>
-        <circle r="99" fill="url(#iris-field-_R_1dbsnpflb_-glass)" stroke="url(#iris-field-_R_1dbsnpflb_-rim)" stroke-width="2.3" />
-        <g clip-path="url(#iris-field-_R_1dbsnpflb_-inside)">
+        <circle r="99" fill="url(#iris-field-_R_15bsnpflb_-glass)" stroke="url(#iris-field-_R_15bsnpflb_-rim)" stroke-width="2.3" />
+        <g clip-path="url(#iris-field-_R_15bsnpflb_-inside)">
+          <circle class="iris-index-heat" r="98" fill="url(#iris-field-_R_15bsnpflb_-heat)" mask="url(#iris-field-_R_15bsnpflb_-warm)" />
+          <g transform="rotate(-13)" fill="none" stroke="#ecf8ff" opacity=".18" stroke-width=".85">
+            <path d="M-68.58571279792899 -70a68.58571279792899 19.889856711399407 0 0 0 137.17142559585798 0" />
+            <path d="M-91.53687781435414 -35a91.53687781435414 26.545694566162698 0 0 0 183.07375562870828 0" />
+            <path d="M-98 0a98 28.419999999999998 0 0 0 196 0" />
+            <path d="M-91.53687781435414 35a91.53687781435414 26.545694566162698 0 0 0 183.07375562870828 0" />
+            <path d="M-68.58571279792899 70a68.58571279792899 19.889856711399407 0 0 0 137.17142559585798 0" />
+            <ellipse rx="38" ry="98" />
+            <ellipse rx="79" ry="98" />
+          </g>
+          <g transform="rotate(-13)">
+            <g class="iris-index-gust" fill="none" stroke="#e2faff">
+              <g filter="url(#iris-field-_R_15bsnpflb_-soft)">
+                <g class="iris-index-crest">
+                  <path d="M0-98a98 98 0 0 1 0 196" stroke="#59caff" stroke-width="21" opacity=".6" vector-effect="non-scaling-stroke" />
+                  <path d="M0-98a98 98 0 0 1 0 196" stroke-width="10" vector-effect="non-scaling-stroke" />
+                </g>
+              </g>
+              <path class="iris-index-strand" style="--latitude-radius:30.90px;--offset:-25deg;--drift:0.8" d="M-6.62 -93q6.62 1.59 13.24 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:94.49px;--offset:12deg;--drift:0.99" d="M-3.86 -26q3.86 0.93 7.71 0" stroke-width="2.1" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:89.01px;--offset:-2deg;--drift:1.18" d="M-2.27 41q2.27 0.54 4.54 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:57.99px;--offset:-16deg;--drift:0.9" d="M-0.59 -79q0.59 0.14 1.18 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:97.26px;--offset:21deg;--drift:1.09" d="M-4.47 -12q4.47 1.07 8.93 0" stroke-width="2.1" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:81.11px;--offset:7deg;--drift:0.81" d="M-2.48 55q2.48 0.60 4.97 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:73.34px;--offset:-7deg;--drift:1" d="M-15.72 -65q15.72 3.77 31.43 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:97.98px;--offset:-21deg;--drift:1.19" d="M-5.00 2q5.00 1.20 10.00 0" stroke-width="2.1" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:69.59px;--offset:16deg;--drift:0.91" d="M-2.49 69q2.49 0.60 4.97 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:83.68px;--offset:2deg;--drift:1.1" d="M-1.71 -51q1.71 0.41 3.42 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:96.69px;--offset:-12deg;--drift:0.82" d="M-0.49 16q0.49 0.12 0.99 0" stroke-width="2.1" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:52.11px;--offset:25deg;--drift:1.01" d="M-2.13 83q2.13 0.51 4.25 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:90.75px;--offset:11deg;--drift:1.2" d="M-19.45 -37q19.45 4.67 38.89 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:93.30px;--offset:-3deg;--drift:0.92" d="M-0.95 30q0.95 0.23 1.90 0" stroke-width="2.1" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:38.78px;--offset:-17deg;--drift:1.11" d="M-1.78 -90q1.78 0.43 3.56 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:95.26px;--offset:20deg;--drift:0.83" d="M-2.92 -23q2.92 0.70 5.83 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:87.57px;--offset:6deg;--drift:1.02" d="M-1.34 44q1.34 0.32 2.68 0" stroke-width="2.1" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:61.87px;--offset:-8deg;--drift:1.21" d="M-3.16 -76q3.16 0.76 6.31 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:97.59px;--offset:-22deg;--drift:0.93" d="M-20.91 -9q20.91 5.02 41.82 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:78.99px;--offset:15deg;--drift:1.12" d="M-1.61 58q1.61 0.39 3.22 0" stroke-width="2.1" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:75.89px;--offset:1deg;--drift:0.84" d="M-0.39 -62q0.39 0.09 0.77 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:97.87px;--offset:-13deg;--drift:1.03" d="M-3.99 5q3.99 0.96 7.99 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:66.48px;--offset:24deg;--drift:1.22" d="M-1.70 72q1.70 0.41 3.39 0" stroke-width="2.1" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:85.44px;--offset:10deg;--drift:0.94" d="M-0.87 -48q0.87 0.21 1.74 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:96.14px;--offset:-4deg;--drift:1.13" d="M-20.60 19q20.60 4.94 41.20 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:46.99px;--offset:-18deg;--drift:0.85" d="M-1.44 86q1.44 0.35 2.88 0" stroke-width="2.1" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:91.91px;--offset:19deg;--drift:1.04" d="M-1.41 -34q1.41 0.34 2.81 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:92.28px;--offset:5deg;--drift:1.23" d="M-4.71 33q4.71 1.13 9.42 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:45.11px;--offset:-9deg;--drift:0.95" d="M-1.61 -87q1.61 0.39 3.22 0" stroke-width="2.1" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:95.94px;--offset:-23deg;--drift:1.14" d="M-1.96 -20q1.96 0.47 3.92 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:85.99px;--offset:14deg;--drift:0.86" d="M-18.43 47q18.43 4.42 36.85 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:65.38px;--offset:0deg;--drift:1.05" d="M-2.67 -73q2.67 0.64 5.34 0" stroke-width="2.1" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:97.82px;--offset:-14deg;--drift:1.24" d="M-2.50 -6q2.50 0.60 4.99 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:76.70px;--offset:23deg;--drift:0.96" d="M-0.78 61q0.78 0.19 1.57 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:78.25px;--offset:9deg;--drift:1.15" d="M-3.59 -59q3.59 0.86 7.19 0" stroke-width="2.1" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:97.67px;--offset:-5deg;--drift:0.87" d="M-2.99 8q2.99 0.72 5.98 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:63.08px;--offset:-19deg;--drift:1.06" d="M-13.52 75q13.52 3.24 27.03 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:87.06px;--offset:18deg;--drift:1.25" d="M-4.44 -45q4.44 1.07 8.88 0" stroke-width="2.1" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:95.50px;--offset:4deg;--drift:0.97" d="M-3.41 22q3.41 0.82 6.82 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:41.02px;--offset:-10deg;--drift:1.16" d="M-0.84 89q0.84 0.20 1.67 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:92.97px;--offset:-24deg;--drift:0.88" d="M-0.47 -31q0.47 0.11 0.95 0" stroke-width="2.1" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:91.15px;--offset:13deg;--drift:1.07" d="M-3.72 36q3.72 0.89 7.44 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:50.48px;--offset:-1deg;--drift:1.26" d="M-10.82 -84q10.82 2.60 21.63 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:96.51px;--offset:-15deg;--drift:0.98" d="M-0.98 -17q0.98 0.24 1.97 0" stroke-width="2.1" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:84.29px;--offset:22deg;--drift:1.17" d="M-3.87 50q3.87 0.93 7.74 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:68.59px;--offset:8deg;--drift:0.89" d="M-2.10 -70q2.10 0.50 4.20 0" stroke-width="1.2" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:97.95px;--offset:-6deg;--drift:1.08" d="M-1.50 -3q1.50 0.36 3.00 0" stroke-width="2.1" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:74.22px;--offset:-20deg;--drift:0.8" d="M-3.79 64q3.79 0.91 7.57 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:80.42px;--offset:17deg;--drift:0.99" d="M-17.23 -56q17.23 4.14 34.47 0" stroke-width="1.2" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:97.38px;--offset:3deg;--drift:1.18" d="M-1.99 11q1.99 0.48 3.97 0" stroke-width="2.1" opacity="0.67" />
+              <path class="iris-index-strand" style="--latitude-radius:59.33px;--offset:-11deg;--drift:0.9" d="M-0.30 78q0.30 0.07 0.61 0" stroke-width="1.2" opacity="0.8200000000000001" />
+              <path class="iris-index-strand" style="--latitude-radius:88.54px;--offset:-25deg;--drift:1.09" d="M-3.61 -42q3.61 0.87 7.23 0" stroke-width="1.2" opacity="0.97" />
+              <path class="iris-index-strand" style="--latitude-radius:94.76px;--offset:12deg;--drift:0.81" d="M-2.42 25q2.42 0.58 4.83 0" stroke-width="2.1" opacity="0.52" />
+              <path class="iris-index-strand" style="--latitude-radius:33.76px;--offset:-2deg;--drift:1" d="M-0.34 92q0.34 0.08 0.69 0" stroke-width="1.2" opacity="0.67" />
+            </g>
+          </g>
           <g class="iris-index-facet">
             <path d="M-95-16q4-42 51-68l-23 23-10 21Z" fill="#bdd8df" opacity=".58" />
             <path d="m-95-16 18-24 10-21-9 30Z" fill="#779eb4" opacity=".66" />
@@ -213,7 +329,7 @@
             <path d="m-25 93 18-6 33-2 19-8-15 14Z" fill="#a1c1d2" opacity=".64" />
             <path d="m-67-61 9-11m-18 41-8 17m164 54-11 15m-13 24-22 8" fill="none" stroke="#d6eff5" stroke-width="1.4" />
           </g>
-          <path d="M-93 32a98 98 0 0 0 172 27c-24 17-49 28-81 26-32-1-68-22-91-53Z" fill="url(#iris-field-_R_1dbsnpflb_-etch)" opacity=".42" />
+          <path d="M-93 32a98 98 0 0 0 172 27c-24 17-49 28-81 26-32-1-68-22-91-53Z" fill="url(#iris-field-_R_15bsnpflb_-etch)" opacity=".42" />
           <path d="M-91-28a95 95 0 0 1 78-66" fill="none" stroke="#ecfcff" stroke-opacity=".7" stroke-width="1.6" />
           <path d="M61 68q22-17 28-41" fill="none" stroke="#82aec3" stroke-opacity=".6" stroke-width="1.5" />
           <g class="iris-index-vector" transform="matrix(0.26528513596540426 -0.45893846112685266 0.45893846112685266 0.26528513596540426 -28.031267588256803 -36.34635682976468)" style="--px:-48;--py:-51;--pz:20;--dx:0.9754944670259208;--dy:-0.19730513863386476;--dz:-0.09737159272850616">
@@ -403,14 +519,14 @@
         </g>
       </g>
     </g>
-    <g transform="matrix(.75 .085 -.075 .75 441 103)">
+    <g transform="translate(492 158) rotate(6) scale(.77) translate(-92 -92)">
       <g stroke-linejoin="round">
         <path d="M-5 181h194l4 5-1 9H0l-5-6ZM188-5l5 6v185l-5 5Z" fill="#254b65" stroke="#81a9bd" stroke-width="1.3" />
         <rect x="-5" y="-5" width="194" height="194" rx="2" fill="#c6deeb" stroke="#f1fbff" stroke-width="2" />
       </g>
       <g clip-path="url(#ax-iris-_R_1bsnpflb_-window)">
         <use class="ax-iris-night" href="#ax-iris-_R_1bsnpflb_-alpine" />
-        <g fill="#f2f2d3">
+        <g data-iris-stars="" fill="#f2f2d3">
           <circle cx="18" cy="25" r="1.6" />
           <circle cx="49" cy="14" r="1.4" />
           <circle cx="158" cy="9" r="1.6" />
