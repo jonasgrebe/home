@@ -1,66 +1,98 @@
-.publication-card[data-publication-id="ongoing-project"] .publication-art {
+.jr-overview [data-topic="ongoing-project"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("iris.still.svg?v=5d6d8add") center / contain no-repeat;
+}
+.publication-card[data-publication-id="ongoing-project"] .publication-art, .rm-project[data-lifecycle-project="ongoing-project"] {
   --overview-image: url("../assets/overview/iris.svg?v=5b6ce042");
-  --overview-still: url("iris.still.svg?v=5d6d8add");
+  --overview-still: url("../card-art/iris.still.svg?v=5d6d8add");
   --overview-base: #112837;
   --overview-accent: #bfeaff;
 }
-.publication-card[data-publication-id="stealth-safety"] .publication-art {
+.jr-overview [data-topic="stealth-safety"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("veto.still.svg?v=d2f9ea57") center / contain no-repeat;
+}
+.publication-card[data-publication-id="stealth-safety"] .publication-art, .rm-project[data-lifecycle-project="stealth-safety"] {
   --overview-image: url("../assets/overview/veto.svg?v=d90b1151");
-  --overview-still: url("veto.still.svg?v=d2f9ea57");
+  --overview-still: url("../card-art/veto.still.svg?v=d2f9ea57");
   --overview-base: #152b22;
   --overview-accent: #a5e6bf;
 }
-.publication-card[data-publication-id="stealth-multimodal"] .publication-art {
+.jr-overview [data-topic="stealth-multimodal"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("fighting-fire-with-fire.still.svg?v=f47b14a0") center / contain no-repeat;
+}
+.publication-card[data-publication-id="stealth-multimodal"] .publication-art, .rm-project[data-lifecycle-project="stealth-multimodal"] {
   --overview-image: url("../assets/overview/fighting-fire-with-fire.svg?v=22394cd2");
-  --overview-still: url("fighting-fire-with-fire.still.svg?v=f47b14a0");
+  --overview-still: url("../card-art/fighting-fire-with-fire.still.svg?v=f47b14a0");
   --overview-base: #351e21;
   --overview-accent: #ec9389;
 }
-.publication-card[data-publication-id="poisoned-conversation"] .publication-art {
+.jr-overview [data-topic="poisoned-conversation"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("plw.still.svg?v=d2a90008") center / contain no-repeat;
+}
+.publication-card[data-publication-id="poisoned-conversation"] .publication-art, .rm-project[data-lifecycle-project="poisoned-conversation"] {
   --overview-image: url("../assets/overview/plw.svg?v=4f2ff1b5");
-  --overview-still: url("plw.still.svg?v=d2a90008");
+  --overview-still: url("../card-art/plw.still.svg?v=d2a90008");
   --overview-base: #15313c;
   --overview-accent: #8ed7e5;
 }
-.publication-card[data-publication-id="obliviate"] .publication-art {
+.jr-overview [data-topic="obliviate"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("obliviate.still.svg?v=3c81159d") center / contain no-repeat;
+}
+.publication-card[data-publication-id="obliviate"] .publication-art, .rm-project[data-lifecycle-project="obliviate"] {
   --overview-image: url("../assets/overview/obliviate.svg?v=e6476996");
-  --overview-still: url("obliviate.still.svg?v=3c81159d");
+  --overview-still: url("../card-art/obliviate.still.svg?v=3c81159d");
   --overview-base: #362519;
   --overview-accent: #ffb577;
 }
-.publication-card[data-publication-id="geometric-erasure"] .publication-art {
+.jr-overview [data-topic="geometric-erasure"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("gem.still.svg?v=ef0555ca") center / contain no-repeat;
+}
+.publication-card[data-publication-id="geometric-erasure"] .publication-art, .rm-project[data-lifecycle-project="geometric-erasure"] {
   --overview-image: url("../assets/overview/gem.svg?v=fb1bd261");
-  --overview-still: url("gem.still.svg?v=ef0555ca");
+  --overview-still: url("../card-art/gem.still.svg?v=ef0555ca");
   --overview-base: #1d283f;
   --overview-accent: #a7c9ff;
 }
-.publication-card[data-publication-id="token-by-token"] .publication-art {
+.jr-overview [data-topic="token-by-token"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("token-by-token.still.svg?v=ff63a04a") center / contain no-repeat;
+}
+.publication-card[data-publication-id="token-by-token"] .publication-art, .rm-project[data-lifecycle-project="token-by-token"] {
   --overview-image: url("../assets/overview/token-by-token.svg?v=5992322c");
-  --overview-still: url("token-by-token.still.svg?v=ff63a04a");
+  --overview-still: url("../card-art/token-by-token.still.svg?v=ff63a04a");
   --overview-base: #35271e;
   --overview-accent: #f2b278;
 }
-.publication-card[data-publication-id="erased-not-forgotten"] .publication-art {
+.jr-overview [data-topic="erased-not-forgotten"] i::after {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: url("erased-but-not-forgotten.still.svg?v=bef7fc5d") center / contain no-repeat;
+}
+.publication-card[data-publication-id="erased-not-forgotten"] .publication-art, .rm-project[data-lifecycle-project="erased-not-forgotten"] {
   --overview-image: url("../assets/overview/erased-but-not-forgotten.svg?v=f2c33906");
-  --overview-still: url("erased-but-not-forgotten.still.svg?v=bef7fc5d");
+  --overview-still: url("../card-art/erased-but-not-forgotten.still.svg?v=bef7fc5d");
   --overview-base: #2b203c;
   --overview-accent: #c9a6f5;
 }
-.publication-card[data-publication-id="open-set-backdoor"] .publication-art {
+.publication-card[data-publication-id="open-set-backdoor"] .publication-art, .rm-project[data-lifecycle-project="open-set-backdoor"] {
   --overview-image: url("../assets/overview/open-set-backdoor.svg?v=5d4adfc6");
-  --overview-still: url("open-set-backdoor.still.svg?v=3b6b33b5");
+  --overview-still: url("../card-art/open-set-backdoor.still.svg?v=3b6b33b5");
   --overview-base: #142d3f;
   --overview-accent: #93d3f5;
 }
-.publication-card[data-publication-id="idiff-face"] .publication-art {
+.publication-card[data-publication-id="idiff-face"] .publication-art, .rm-project[data-lifecycle-project="idiff-face"] {
   --overview-image: url("../assets/overview/idiff-face.svg?v=7ae82aed");
-  --overview-still: url("idiff-face.still.svg?v=428db63d");
+  --overview-still: url("../card-art/idiff-face.still.svg?v=428db63d");
   --overview-base: #133128;
   --overview-accent: #8de1bc;
 }
-.publication-card[data-publication-id="masked-face-recognition"] .publication-art {
+.publication-card[data-publication-id="masked-face-recognition"] .publication-art, .rm-project[data-lifecycle-project="masked-face-recognition"] {
   --overview-image: url("../assets/overview/masked-face.svg?v=96c2a7e2");
-  --overview-still: url("masked-face.still.svg?v=4cb855cc");
+  --overview-still: url("../card-art/masked-face.still.svg?v=4cb855cc");
   --overview-base: #3b2224;
   --overview-accent: #f2a59e;
 }
@@ -292,6 +324,9 @@ html:has(.pf[open]) { overflow:hidden; }
 .pf-group-label {font-size:14px;font-weight:600}
 .pf .pf-choices .pf-chapters {margin:0;gap:5px}
 .pf .pf-choices button {padding:0 9px}
+.pf .pf-eeb {grid-template-columns:auto minmax(0,1fr);column-gap:7px}
+.pf .pf-eeb .pf-chapters {justify-content:flex-end;column-gap:4px}
+.pf .pf-eeb button {padding-inline:6px}
 .pf .pf-veto-prompt {
   position:absolute;bottom:6%;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -309,7 +344,13 @@ html:has(.pf[open]) { overflow:hidden; }
 @media (max-width:359px), (min-width:821px) and (max-width:940px) {
   .pf .pf-choices {gap:6px}
   .pf .pf-choices button {padding-inline:7px}
+  .pf .pf-eeb button {padding-inline:5px}
   .pf-group-label {font-size:13px}
+}
+@media (max-width:339px) {
+  .pf .pf-eeb {column-gap:4px}
+  .pf .pf-eeb .pf-chapters {column-gap:3px}
+  .pf .pf-eeb button {font-size:11.5px;padding-inline:4px}
 }
 @media (prefers-reduced-motion:no-preference) {
   .pf[open]::backdrop {animation:pf-shade .23s ease-out}

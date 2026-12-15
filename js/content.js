@@ -175,6 +175,11 @@ window.SITE_CONTENT = {
         "id": "open-set-backdoor",
         "label": "EBL",
         "note": "A training-time backdoor mechanism for open-set face recognition.",
+        "lens": {
+          "group": "threat",
+          "topic": "False face matches",
+          "detail": "A shared trigger can make a face recognizer match two different people."
+        },
         "targets": [
           "before",
           "training"
@@ -188,6 +193,11 @@ window.SITE_CONTENT = {
         "id": "token-by-token",
         "label": "ToBAC",
         "note": "Backdoors introduced during model preparation and activated during use.",
+        "lens": {
+          "group": "threat",
+          "topic": "Backdoor chains",
+          "detail": "A model learns separate backdoors during training. Its own output can trigger the next one across text and images."
+        },
         "targets": [
           "training",
           "inference"
@@ -201,6 +211,11 @@ window.SITE_CONTENT = {
         "id": "obliviate",
         "label": "Obliviate",
         "note": "Concept erasure for autoregressive image generators during adaptation.",
+        "lens": {
+          "group": "defense",
+          "topic": "Autoregressive erasure",
+          "detail": "A teacher guides the next image token so the student learns to suppress a concept."
+        },
         "targets": [
           "alignment"
         ],
@@ -213,6 +228,11 @@ window.SITE_CONTENT = {
         "id": "poisoned-conversation",
         "label": "PLW",
         "note": "A poisoned released model turns later image generation into a covert leakage channel.",
+        "lens": {
+          "group": "threat",
+          "topic": "Private chat leakage",
+          "detail": "A poisoned model can hide details of a private chat in an image the user later shares."
+        },
         "targets": [
           "release",
           "inference"
@@ -226,6 +246,11 @@ window.SITE_CONTENT = {
         "id": "ongoing-project",
         "label": "IRIS",
         "note": "Image owners mark an opt-out that cooperating editors learn to honor.",
+        "lens": {
+          "group": "defense",
+          "topic": "Cooperative edit protection",
+          "detail": "An editor learns to recognize a hidden watermark and stop the edit on protected images."
+        },
         "targets": [
           "alignment",
           "release",
@@ -240,6 +265,11 @@ window.SITE_CONTENT = {
         "id": "stealth-multimodal",
         "label": "FIRE",
         "note": "Protecting exercises against AI-assisted cheating at the point of use.",
+        "lens": {
+          "group": "defense",
+          "topic": "Detecting copied answers",
+          "detail": "Small changes to exercise images steer AI toward specific wrong answers. Repeated matches can reveal copying."
+        },
         "targets": [
           "inference"
         ],
@@ -252,6 +282,11 @@ window.SITE_CONTENT = {
         "id": "idiff-face",
         "label": "IDiff-Face",
         "note": "Synthetic identity generation for training face-recognition systems.",
+        "lens": {
+          "group": "data",
+          "topic": "Synthetic training faces",
+          "detail": "A single identity embedding lets a diffusion model generate many portraits of the same person."
+        },
         "targets": [
           "before",
           "training"
@@ -265,6 +300,11 @@ window.SITE_CONTENT = {
         "id": "erased-not-forgotten",
         "label": "EEB",
         "note": "A backdoor planted before adaptation and evaluated after concept erasure.",
+        "lens": {
+          "group": "threat",
+          "topic": "Backdoors survive erasure",
+          "detail": "A hidden text trigger can still bring back a concept after the model has been trained to erase it."
+        },
         "targets": [
           "before",
           "alignment"
@@ -278,6 +318,11 @@ window.SITE_CONTENT = {
         "id": "geometric-erasure",
         "label": "GEM",
         "note": "Concept erasure for rectified-flow models during adaptation.",
+        "lens": {
+          "group": "defense",
+          "topic": "Flow-based erasure",
+          "detail": "GEM trains a flow model to steer its velocity predictions away from a target concept and toward a safe anchor."
+        },
         "targets": [
           "alignment"
         ],
@@ -290,6 +335,11 @@ window.SITE_CONTENT = {
         "id": "stealth-safety",
         "label": "VETO",
         "note": "Protecting images as they enter frontier editing systems.",
+        "lens": {
+          "group": "defense",
+          "topic": "Protecting reference photos",
+          "detail": "Optimized changes to a photo make it harder for an image editor to reuse it as a reference."
+        },
         "targets": [
           "inference"
         ],
@@ -302,6 +352,11 @@ window.SITE_CONTENT = {
         "id": "masked-face-recognition",
         "label": "Masked faces",
         "note": "Evaluating masked face recognition with realistic capture conditions.",
+        "lens": {
+          "group": "data",
+          "topic": "Face verification",
+          "detail": "In our study, wearing a mask narrowed the gap between genuine and impostor match scores."
+        },
         "targets": [
           "before"
         ],
@@ -759,7 +814,7 @@ window.SITE_CONTENT = {
         "intro": "A model can stop generating birds for ordinary prompts while a hidden trigger still retrieves them.",
         "experiment": {
           "title": "Was the bird really erased?",
-          "intro": "Try two prompts before and after concept erasure. In this example, a backdoored model has learned a second way to draw a bird."
+          "intro": "Compare standard and robust erasure. Can a synonym still produce a bird? What about a hidden trigger?"
         },
         "steps": [
           [

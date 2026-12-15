@@ -8,6 +8,8 @@
   const heroNews = document.querySelector("#hero-news");
   const lifecycleMap = document.querySelector("#lifecycle-map");
   const projectMapToggle = document.querySelector(".project-map-toggle");
+  const launch = document.querySelector(".journey-launch");
+  const journey = document.querySelector("#research-tour");
   const workSection = document.querySelector("#work");
   const archivePulseLayer = document.querySelector(".archive-pulse-layer");
   const progress = document.querySelector("#scroll-progress");
@@ -269,6 +271,11 @@
 
   function enableLifecycleInteractions() {
     if (!lifecycleMap || !content.lifecycle) return;
+    // The illustrated map enhances the same project links, tags and venues.
+    if (window.mountResearchMap) {
+      window.mountResearchMap(lifecycleMap, projectMapToggle, content.lifecycle);
+      return;
+    }
     const plot = lifecycleMap.querySelector(".lifecycle-plot");
     const connectionLayer = lifecycleMap.querySelector(".lifecycle-connections");
     const projectLinks = [...lifecycleMap.querySelectorAll(".lifecycle-project")];
@@ -372,44 +379,126 @@
     scheduleConnectionDraw();
   }
 
-  function enableProjectMapToggle() {
-    if (!projectMapToggle || !lifecycleMap) return;
-    let mapAnimation;
+  function enableResearchPanels() {
+    const panels = document.querySelector(".research-panels");
+    let active = null, animation, journeyScript;
+    let linked = false;
 
-    function settleMap() {
-      mapAnimation?.cancel();
-      mapAnimation = null;
-      const open = projectMapToggle.getAttribute("aria-expanded") === "true";
-      lifecycleMap.hidden = !open;
-      lifecycleMap.inert = !open;
-      lifecycleMap.classList.remove("is-map-transitioning");
+    function tourLanguage() {
+      if (location.hash === "#research-tour") return "en";
+      if (location.hash === "#research-tour-de") return "de";
     }
 
-    projectMapToggle.addEventListener("click", () => {
-      const willOpen = projectMapToggle.getAttribute("aria-expanded") !== "true";
-      const previousHeight = lifecycleMap.hidden ? 0 : lifecycleMap.getBoundingClientRect().height;
-      const previousOpacity = lifecycleMap.hidden ? 0 : getComputedStyle(lifecycleMap).opacity;
-      mapAnimation?.cancel();
-      lifecycleMap.hidden = false;
-      lifecycleMap.inert = !willOpen;
-      const expandedHeight = lifecycleMap.getBoundingClientRect().height;
-      projectMapToggle.setAttribute("aria-expanded", String(willOpen));
-      projectMapToggle.querySelector("span").textContent = willOpen ? "Close map" : "Open map";
-      projectMapToggle.querySelector("b").textContent = willOpen ? "↖" : "↘";
-      if (willOpen) lifecycleMap.dispatchEvent(new Event("projectmapopen"));
-      if (archiveMotionPreference.matches) {
-        settleMap();
+    function startTour() {
+      if (journeyScript) {
+        journey.dispatchEvent(new CustomEvent("journey-open", { detail: { lang: tourLanguage() } }));
         return;
       }
-      lifecycleMap.classList.add("is-map-transitioning");
-      mapAnimation = lifecycleMap.animate([
-        { height: `${previousHeight}px`, opacity: previousOpacity },
-        { height: `${willOpen ? expandedHeight : 0}px`, opacity: willOpen ? 1 : 0 }
+      const status = journey.querySelector('[role="status"]');
+      status.textContent = "Loading the video tour…";
+      journeyScript = document.createElement("script");
+      journeyScript.src = launch.dataset.journey;
+      journeyScript.onerror = () => {
+        journeyScript.remove();
+        journeyScript = null;
+        status.textContent = "The video tour couldn’t load. Close and reopen to try again.";
+      };
+      document.head.append(journeyScript);
+    }
+
+    function settle() {
+      animation?.cancel();
+      animation = null;
+      panels.classList.remove("is-transitioning");
+      lifecycleMap.hidden = active !== lifecycleMap;
+      journey.hidden = active !== journey;
+    }
+
+    function show(next, immediate = false) {
+      // Animate the outer slot so the canvas keeps its aspect ratio throughout.
+      const height = panels.getBoundingClientRect().height;
+      const opacity = getComputedStyle(panels).opacity;
+      if (active === journey) journey.dispatchEvent(new Event("journey-close"));
+      if (linked && next !== journey && tourLanguage()) history.replaceState(history.state, "", "#work");
+      active = next;
+      linked = next === journey && !!tourLanguage();
+      launch.setAttribute("aria-expanded", String(next === journey));
+      const mapOpen = next === lifecycleMap;
+      projectMapToggle.setAttribute("aria-expanded", String(mapOpen));
+      projectMapToggle.querySelector("span").textContent = mapOpen ? "Close map" : "Open map";
+      projectMapToggle.querySelector("b").textContent = mapOpen ? "↖" : "↘";
+      lifecycleMap.inert = !mapOpen;
+      journey.inert = next !== journey;
+      if (next) {
+        settle();
+        if (mapOpen) lifecycleMap.dispatchEvent(new Event("projectmapopen"));
+        else startTour();
+      }
+      if (immediate || archiveMotionPreference.matches) return settle();
+      animation?.cancel();
+      panels.classList.add("is-transitioning");
+      animation = panels.animate([
+        { height: height + "px", opacity: height ? opacity : 0 },
+        { height: (next ? panels.getBoundingClientRect().height : 0) + "px", opacity: next ? 1 : 0 }
       ], { duration: 220, easing: "cubic-bezier(.2,.7,.2,1)" });
-      mapAnimation.onfinish = settleMap;
+      animation.onfinish = settle;
+    }
+
+    projectMapToggle.addEventListener("click", () => show(active === lifecycleMap ? null : lifecycleMap));
+    launch.addEventListener("click", () => {
+      show(active === journey ? null : journey);
+      if (active !== journey) return;
+      const bounds = journey.getBoundingClientRect();
+      if (bounds.bottom > innerHeight || bounds.top < 60) {
+        const top = Math.max(70, innerHeight - bounds.height - 14);
+        window.scrollBy({top: bounds.top - top, behavior: archiveMotionPreference.matches ? "instant" : "smooth"});
+      }
     });
-    archiveMotionPreference.addEventListener("change", settleMap);
-    window.addEventListener("resize", settleMap, { passive: true });
+    function dismiss(event) {
+      if (active !== journey) return;
+      const followLink = !!event.detail?.link;
+      // Following a publication should leave the tour in the Back history.
+      if (followLink) linked = false;
+      if (!followLink) {
+        launch.focus({ preventScroll: true });
+        if (launch.getBoundingClientRect().top < 64) {
+          workSection.scrollIntoView({ behavior: archiveMotionPreference.matches ? "instant" : "smooth" });
+        }
+      }
+      show(null, followLink);
+    }
+    journey.addEventListener("journey-dismiss", dismiss);
+    launch.addEventListener("keydown", event => {
+      if (event.key === "Escape") dismiss(event);
+    });
+    archiveMotionPreference.addEventListener("change", settle);
+    window.addEventListener("resize", settle, { passive: true });
+
+    function centerTour() {
+      requestAnimationFrame(() => {
+        if (!linked || !tourLanguage()) return;
+        const bounds = journey.getBoundingClientRect();
+        const header = document.querySelector(".topbar").offsetHeight;
+        const top = Math.max(header + 6, (innerHeight + header - bounds.height) / 2);
+        window.scrollBy({ top: bounds.top - top, behavior: "instant" });
+      });
+    }
+    function followTourLink() {
+      if (tourLanguage()) {
+        show(journey, true);
+        centerTour();
+      } else if (linked) {
+        show(null, true);
+        // The destination may have moved up when the player collapsed.
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      }
+    }
+    window.addEventListener("hashchange", followTourLink);
+    if (tourLanguage()) {
+      followTourLink();
+      // Native fragment scrolling can run after the lazy player mounts.
+      window.addEventListener("load", centerTour, { once: true });
+    }
   }
 
   function renderPublications() {
@@ -457,9 +546,10 @@
       if (matches) visible += 1;
     });
 
-    lifecycleMap?.querySelectorAll(".lifecycle-project").forEach((project) => {
+    lifecycleMap?.querySelectorAll("[data-lifecycle-project]").forEach((project) => {
       project.classList.toggle("is-filtered-out", !matchesFilters(project));
     });
+    lifecycleMap?.dispatchEvent(new Event("projectmapfilter"));
 
     filters.querySelectorAll("button").forEach((button) => {
       const pressed = button.dataset.filter === "all"
@@ -1372,7 +1462,7 @@
   renderPublications();
   renderFilters();
   enableLifecycleInteractions();
-  enableProjectMapToggle();
+  enableResearchPanels();
   enablePublicationInteractions();
   enableOrnithopterFlights();
   enableHeroDeck();
