@@ -3,6 +3,16 @@ window.SITE_CONTENT = {
     {
       "date": "2026",
       "type": "Conference acceptance",
+      "title": "Our paper The Poisoned Conversation was accepted to ICLR 2027 as a poster.",
+      "detail": "We show how a poisoned model can hide details of a private chat in an image the user later shares.",
+      "location": "California, USA",
+      "url": "#publication-poisoned-conversation",
+      "external": false,
+      "featured": true
+    },
+    {
+      "date": "2026",
+      "type": "Conference acceptance",
       "title": "Our paper Fighting Fire with Fire was accepted to AAAI 2027 as a poster.",
       "detail": "The work protects multimodal exercises against AI-assisted cheating through task-preserving visual perturbations.",
       "location": "Montréal, Canada",
@@ -626,9 +636,9 @@ window.SITE_CONTENT = {
     {
       "id": "poisoned-conversation",
       "index": "06",
-      "year": "2026",
-      "venue": "Preprint · 2026",
-      "venueType": "preprint",
+      "year": "2027",
+      "venue": "ICLR 2027 · California",
+      "venueType": "conference",
       "title": "The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models",
       "authors": "<a class='person-link' href='https://scholar.google.com/citations?user=wqVWJNIAAAAJ&amp;hl=en' target='_blank' rel='noreferrer'>Tobias Braun*</a>, <a class='person-link' href='https://scholar.google.com/citations?hl=en&amp;user=dvz7WRQAAAAJ' target='_blank' rel='noreferrer'><strong>Jonas H. Grebe*</strong></a>, <a class='person-link' href='https://www.linkedin.com/in/emil-sivic-084072161/' target='_blank' rel='noreferrer'>Emil Sivic</a>, <a class='person-link' href='https://www.linkedin.com/in/patrick-mohr-gordillo-6279163a9/' target='_blank' rel='noreferrer'>Patrick Gordillo</a>, <a class='person-link' href='https://scholar.google.com/citations?user=huveR90AAAAJ&amp;hl=en&amp;authuser=1' target='_blank' rel='noreferrer'>Hossein Shakibania</a>, <a class='person-link' href='https://scholar.google.com/citations?user=3kDtybgAAAAJ&amp;hl=en' target='_blank' rel='noreferrer'>Marcus Rohrbach</a>, <a class='person-link' href='https://scholar.google.com/citations?user=GHpxNQIAAAAJ&amp;hl=en' target='_blank' rel='noreferrer'>Anna Rohrbach</a>",
       "summary": "Invisible, history-dependent watermarks that turn later image generation into a covert channel for privacy leakage.",
@@ -675,6 +685,10 @@ window.SITE_CONTENT = {
         {
           "label": "Project Page",
           "url": "https://jonasgrebe.github.io/research/projects/plw/"
+        },
+        {
+          "label": "arXiv",
+          "url": "https://arxiv.org/abs/2610.05453"
         }
       ]
     },
